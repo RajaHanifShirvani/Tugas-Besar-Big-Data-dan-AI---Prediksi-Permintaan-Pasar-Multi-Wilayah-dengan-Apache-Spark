@@ -1,0 +1,23 @@
+name: Uji cepat (data sintetis)
+
+# Memastikan kode berjalan pada setiap push, tanpa perlu dataset Kaggle
+on:
+  push:
+    paths: ["src/**", "run_pipeline.py", "tests/**", "requirements.txt"]
+  pull_request:
+
+jobs:
+  smoke-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11", cache: pip }
+      - run: pip install -r requirements.txt
+      - run: python tests/make_sample_data.py data/sample
+      - name: Jalankan pipeline pada data sintetis (output dibuang)
+        run: |
+          python run_pipeline.py --data-dir data/sample --start 2017-03-01 --fast --driver-memory 2g
+          test -f outputs/metrics.json

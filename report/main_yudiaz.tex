@@ -1,0 +1,468 @@
+%% Laporan Tugas Besar Artificial Intelligence dan Big Data
+%% Format mengikuti template Telkom University (Dr. Putu Harry Gunawan), disederhanakan.
+%% Isi laporan mengikuti alur notebook_pipeline.ipynb.
+%% Versi satu berkas: semua bab dan daftar pustaka digabung di sini (tidak perlu BibTeX).
+%% Gambar (13 PNG dari folder Visualisasi + Tel-U-Logo.png) diunggah ke assets/.
+
+\documentclass[a4paper,12pt,oneside]{book}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+
+\usepackage[authoryear,round]{natbib}
+\usepackage{sectsty}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage[table]{xcolor}
+\usepackage{anysize}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{indentfirst}
+\usepackage{geometry}
+\marginsize{4cm}{3cm}{3cm}{3cm} %{left}{right}{top}{bottom}
+\usepackage[compact]{titlesec}
+\usepackage{etoolbox}
+\usepackage{tabularx}
+\usepackage{float}
+\usepackage{enumitem}
+
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,allcolors=black,urlcolor=blue}
+\def\UrlBreaks{\do\/\do-\do.\do_}
+\setlength{\emergencystretch}{2em}
+
+\makeatletter
+\patchcmd{\ttlh@hang}{\parindent\z@}{\parindent\z@\leavevmode}{}{}
+% Lebar nomor bab di Daftar Isi (angka Romawi III/IV butuh ruang lebih)
+\patchcmd{\l@chapter}{1.5em}{2.4em}{}{}
+\patchcmd{\ttlh@hang}{\noindent}{}{}{}
+\makeatother
+
+\newcommand{\bigsize}{\fontsize{16pt}{14pt}\selectfont}
+\chapterfont{\centering\bigsize\bfseries}
+\sectionfont{\large\bfseries}
+\renewcommand{\thechapter}{\Roman{chapter}}
+\renewcommand\thesection{\arabic{chapter}.\arabic{section}}
+\renewcommand\thesubsection{\thesection.\arabic{subsection}}
+\renewcommand{\theequation}{\arabic{chapter}.\arabic{equation}}
+\renewcommand{\thefigure}{\arabic{chapter}.\arabic{figure}}
+\renewcommand{\thetable}{\arabic{chapter}.\arabic{table}}
+
+% Keterangan bahasa Indonesia (tanpa babel, karena paket bahasa Indonesia tidak tersedia di server)
+\renewcommand{\contentsname}{Daftar Isi}
+\renewcommand{\listfigurename}{Daftar Gambar}
+\renewcommand{\listtablename}{Daftar Tabel}
+\renewcommand{\figurename}{Gambar}
+\renewcommand{\tablename}{Tabel}
+\renewcommand{\chaptername}{Bab}
+\renewcommand{\bibname}{Daftar Pustaka}
+\renewcommand{\appendixname}{Lampiran}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\cfoot{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+
+% Gambar diunggah ke folder assets/ proyek (nama file sesuai folder Visualisasi)
+\graphicspath{{assets/}{figures/}{./}}
+
+\makeatletter
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%  IDENTITAS -- WAJIB DIISI (ganti semua teks di dalam [ ... ])
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\title{Prediksi Permintaan Pasar Multi-Wilayah Menggunakan Apache Spark pada Data Penjualan Ritel Corporaci\'on Favorita}\let\Title\@title
+\author{[Nama Anggota 1]}  \let\Author\@author
+\newcommand{\NIM}{[NIM Anggota 1]}
+\newcommand{\AnggotaDua}{[Nama Anggota 2]}
+\newcommand{\NIMDua}{[NIM Anggota 2]}
+\newcommand{\Prodi}{[Nama Program Studi]}
+\newcommand{\Fakultas}{[Nama Fakultas]}
+\newcommand{\Kelas}{[Kode Kelas]}
+\newcommand{\MataKuliah}{Artificial Intelligence dan Big Data}
+\newcommand{\Dosen}{[Nama Dosen Pengampu]}
+\newcommand{\Repo}{\url{https://github.com/[username]/favorita-demand-forecasting}}
+\date{2026}           \let\Date\@date
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\makeatother
+\linespread{1}
+
+\begin{document}
+
+\pagenumbering{roman}
+\begin{titlepage}
+\thispagestyle{empty}
+
+% ===== Cover.tex =====
+{\centering
+\large
+{\bigsize\bf \Title}\\
+\vspace{1cm}
+\rm
+\textbf{Laporan Tugas Besar}\\
+\vspace{0.3cm}
+\textbf{Mata Kuliah \MataKuliah}\\
+\vspace{0.3cm}
+\textbf{Studi Kasus 2: Prediksi Permintaan Pasar}\\
+\vspace{0.7cm}
+Disusun oleh:\\[0.2cm]
+\begin{tabular}{ll}
+\textbf{\Author} & \textbf{NIM: \NIM}\\
+\textbf{\AnggotaDua} & \textbf{NIM: \NIMDua}\\
+\end{tabular}\\
+\vspace{0.5cm}
+Kelas: \Kelas\\
+Dosen Pengampu: \Dosen\\
+
+\vspace{0.8cm}
+
+{\centering {\includegraphics[width=4.5cm]{Tel-U-Logo}}\par}
+
+\vspace{0.8cm}
+{\bigsize\textbf{Program Studi \Prodi}\\
+\vspace{0.25cm}
+\textbf{\Fakultas}\\
+\vspace{0.25cm}
+\textbf{Universitas Telkom}\\
+\vspace{0.25cm}
+\textbf{Bandung}\\
+\vspace{0.25cm}
+\textbf{\Date}\\}
+}
+
+\end{titlepage}
+
+\cleardoublepage
+\tableofcontents
+
+\cleardoublepage
+\pagenumbering{arabic}
+
+% ===== Pendahuluan.tex =====
+\chapter{Pendahuluan}
+
+\section{Latar Belakang}
+Peritel bahan pangan harus memutuskan jumlah stok setiap hari untuk setiap toko dan setiap kelompok produk. Stok yang terlalu sedikit membuat rak kosong, sedangkan stok yang berlebih menimbulkan biaya penyimpanan dan pemborosan, terutama untuk produk yang mudah rusak. Karena itu perusahaan membutuhkan perkiraan permintaan yang akurat.
+
+Pada tugas besar ini dipilih studi kasus 2, yaitu prediksi permintaan pasar. Data yang digunakan adalah data penjualan jaringan supermarket Corporaci\'on Favorita di Ekuador \citep{kaggle2021storesales}. Data ini berjumlah lebih dari tiga juta baris yang tersebar di lima tabel, sehingga diolah menggunakan Apache Spark sebagai alat Big Data \citep{zaharia2016spark}. Model prediksi dibangun dengan Spark MLlib \citep{meng2016mllib}.
+
+\section{Tujuan}
+\begin{enumerate}[noitemsep]
+  \item Mengolah seluruh data penjualan (pembersihan, penggabungan tabel, dan transformasi) menggunakan Apache Spark.
+  \item Membangun model untuk memprediksi penjualan harian setiap toko dan setiap kategori produk untuk 14 hari ke depan.
+  \item Membandingkan beberapa model, lalu menampilkan dan menafsirkan hasilnya dalam bentuk grafik.
+\end{enumerate}
+
+\section{Dataset}
+Dataset \textit{Store Sales -- Time Series Forecasting} diunduh dari Kaggle. Data mencakup 54 toko di 22 kota dan 16 provinsi, 33 kategori produk, dengan periode 1 Januari 2013 sampai 15 Agustus 2017. Tabel~\ref{tab:dataset} menjelaskan isi setiap berkas.
+
+\begin{table}[H]
+\centering
+\caption{Berkas dalam dataset}
+\label{tab:dataset}
+\footnotesize
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{|l|r|X|}
+\hline
+\textbf{Berkas} & \textbf{Baris} & \textbf{Isi} \\ \hline
+\texttt{train.csv} & 3.000.888 & penjualan harian per toko dan per kategori produk, beserta jumlah produk yang sedang dipromosikan \\ \hline
+\texttt{stores.csv} & 54 & kota, provinsi, tipe, dan klaster setiap toko \\ \hline
+\texttt{oil.csv} & 1.218 & harga minyak harian (Ekuador adalah negara pengekspor minyak) \\ \hline
+\texttt{holidays\_events.csv} & 350 & hari libur nasional, provinsi, dan kota, serta peristiwa khusus \\ \hline
+\texttt{transactions.csv} & 83.488 & jumlah transaksi (struk) per toko per hari \\ \hline
+\end{tabularx}
+\end{table}
+
+\section{Alat yang Digunakan}
+Program ditulis dalam Python 3.10 dan dijalankan di laptop Windows dengan RAM 12 GB. Pengolahan data dan pelatihan model menggunakan Apache Spark 3.5.3 (PySpark dan Spark MLlib), sedangkan grafik dibuat dengan Matplotlib. Seluruh langkah disusun dalam berkas Jupyter Notebook \texttt{notebook\_pipeline.ipynb} sehingga setiap tahap dapat dijalankan dan dilihat hasilnya satu per satu.
+
+
+% ===== Metodologi.tex =====
+\chapter{Metodologi}
+
+Pengerjaan dibagi menjadi beberapa tahap yang sama dengan urutan sel pada notebook: menyalakan Spark, membaca data, membersihkan dan menggabungkan data, membentuk fitur, analisis data, pemodelan, lalu evaluasi.
+
+\section{Menyalakan Apache Spark}
+Spark dijalankan dalam mode lokal dengan 4 \textit{core} dan memori 4 GB. Data dibagi menjadi beberapa partisi yang diproses secara paralel oleh setiap \textit{core}. Jumlah \textit{core} sengaja dibatasi karena saat dicoba dengan 16 \textit{core}, pelatihan Random Forest kehabisan memori. Kode yang sama dapat dijalankan di klaster Spark hanya dengan mengganti pengaturan \textit{master}.
+
+\section{Membaca Data}
+Berkas \texttt{train.csv} dibaca dengan skema kolom yang sudah ditentukan, sehingga Spark tidak perlu membaca berkas dua kali untuk menebak tipe data. Spark kemudian menghitung seluruh baris (3.000.888 baris, sekitar 31 detik) dan mengambil periode yang dianalisis, ditambah 42 hari sebelumnya yang dibutuhkan untuk menghitung fitur penjualan masa lalu.
+
+\section{Pembersihan dan Penggabungan Data}
+\begin{itemize}[noitemsep]
+  \item Baris yang kosong atau ganda dihapus, penjualan negatif diubah menjadi 0, dan jumlah promosi yang kosong diisi 0.
+  \item Harga minyak hanya tercatat pada hari kerja dan memiliki 43 nilai kosong. Nilai ini diisi dengan harga hari sebelumnya (atau hari sesudahnya untuk data paling awal).
+  \item Hari libur yang dipindahkan ke tanggal lain tidak dihitung pada tanggal aslinya. Peristiwa khusus seperti gempa Manab\'i 2016 dan Black Friday dipisahkan dari hari libur.
+  \item Tabel penjualan digabung dengan tabel toko, harga minyak, hari libur, dan jumlah transaksi. Karena keempat tabel tersebut kecil, Spark mengirim salinannya ke setiap partisi (\textit{broadcast join}), sehingga tabel penjualan yang besar tidak perlu dipindah-pindahkan. Hari libur digabung sesuai cakupannya: libur nasional dengan tanggal, libur provinsi dengan tanggal dan provinsi toko, dan libur kota dengan tanggal dan kota toko.
+  \item Nilai penjualan diubah menjadi $y = \ln(1 + \text{penjualan})$ karena sebaran penjualan sangat timpang. Sebagian kecil kategori terjual sangat banyak, sedangkan sebagian besar sedikit.
+\end{itemize}
+
+\section{Pembentukan Fitur}
+Fitur adalah informasi yang diberikan kepada model untuk menebak penjualan. Tabel~\ref{tab:fitur} menunjukkan 27 fitur yang dibentuk. Fitur penjualan masa lalu dihitung dengan fungsi jendela (\textit{window function}) Spark yang dikelompokkan per toko dan kategori serta diurutkan per tanggal.
+
+Model diminta meramal hingga 14 hari ke depan, sehingga pada saat meramal, penjualan 13 hari terakhir belum diketahui. Karena itu semua fitur penjualan masa lalu hanya memakai data paling lambat 14 hari sebelumnya. Dengan cara ini model tidak ``mencontek'' informasi yang belum tersedia di dunia nyata.
+
+\begin{table}[H]
+\centering
+\caption{Fitur yang digunakan model}
+\label{tab:fitur}
+\footnotesize
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{|l|X|}
+\hline
+\textbf{Kelompok} & \textbf{Fitur} \\ \hline
+Kalender & hari dalam minggu, tanggal, bulan, minggu ke-, akhir pekan, hari gajian (tanggal 15 dan akhir bulan) \\ \hline
+Penjualan masa lalu & penjualan 14, 21, dan 28 hari sebelumnya; rata-rata penjualan hari ke-27 s.d.\ ke-14 dan hari ke-41 s.d.\ ke-14 sebelumnya; rata-rata penjualan toko--kategori \\ \hline
+Promosi & jumlah produk yang dipromosikan hari itu dan rata-rata promosi dua minggu sebelumnya \\ \hline
+Hari libur & libur nasional, libur provinsi, libur kota, peristiwa khusus \\ \hline
+Lainnya & harga minyak, jumlah transaksi toko 14 hari sebelumnya beserta rata-ratanya, klaster toko, produk mudah rusak \\ \hline
+Kategori & kategori produk, tipe toko, kota, provinsi \\ \hline
+\end{tabularx}
+\end{table}
+
+\section{Pemodelan}
+Data dibagi berdasarkan waktu. Data latih adalah 1 Januari 2013 sampai 1 Agustus 2017 (2.975.940 baris), dan data uji adalah 14 hari terakhir, yaitu 2--15 Agustus 2017 (24.948 baris). Pembagian ini meniru kondisi nyata: model belajar dari masa lalu lalu meramal masa depan. Empat model dibandingkan, seperti terlihat pada Tabel~\ref{tab:model}.
+
+\begin{table}[H]
+\centering
+\caption{Model yang dibandingkan}
+\label{tab:model}
+\footnotesize
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{|l|X|}
+\hline
+\textbf{Model} & \textbf{Alasan pemilihan} \\ \hline
+Pembanding sederhana & menganggap penjualan sama dengan rata-rata dua minggu yang tersedia, sebagai batas bawah \\ \hline
+Linear Regression & model sederhana dan cepat. Kategori diubah menjadi angka biner dan semua fitur diseragamkan skalanya \\ \hline
+Random Forest \citep{breiman2001random} & gabungan 50 pohon keputusan yang hasilnya dirata-ratakan. Mampu menangkap pola tidak linear, misalnya efek promosi yang berbeda di setiap kategori \\ \hline
+Gradient-Boosted Trees \citep{friedman2001greedy} & 60 pohon keputusan yang dibangun berurutan, setiap pohon memperbaiki kesalahan pohon sebelumnya. Umumnya paling akurat untuk data tabel \\ \hline
+\end{tabularx}
+\end{table}
+
+\section{Ukuran Evaluasi}
+Ukuran utama adalah RMSLE, yaitu rata-rata selisih kuadrat antara prediksi dan nilai aktual pada skala logaritma. Ukuran ini menilai kesalahan secara relatif, sehingga toko kecil dan toko besar dinilai setara. RMSLE juga merupakan ukuran resmi kompetisi Kaggle untuk dataset ini.
+\begin{equation}
+\text{RMSLE} = \sqrt{\frac{1}{n}\sum_{i=1}^{n}\left(\ln(1+\hat{y}_i) - \ln(1+y_i)\right)^2}
+\end{equation}
+Sebagai pelengkap digunakan WAPE, yaitu total kesalahan dibagi total penjualan aktual. Misalnya, WAPE 17\% berarti total kesalahan prediksi sebesar 17\% dari total penjualan.
+\begin{equation}
+\text{WAPE} = \frac{\sum_i |\hat{y}_i - y_i|}{\sum_i y_i} \times 100\%
+\end{equation}
+Selain itu dilaporkan juga MAE (rata-rata kesalahan dalam unit), RMSE, $R^2$, dan NWRMSLE, yaitu RMSLE yang memberi bobot 1,25 untuk kategori produk yang mudah rusak.
+
+
+% ===== Hasil-dan-Pembahasan.tex =====
+\chapter{Hasil dan Pembahasan}
+
+\section{Hasil Pengolahan Data}
+Data ternyata cukup bersih: tidak ditemukan baris ganda, nilai kosong, maupun penjualan negatif. Sebanyak 939.130 baris (31,3\%) memiliki penjualan nol. Nilai nol ini berasal dari kategori yang jarang terjual di toko tertentu, dari periode sebelum toko dibuka, dan dari hari ketika toko tutup (misalnya 1 Januari). Baris-baris tersebut tetap dipakai karena juga merupakan permintaan yang harus diramalkan. Pembacaan, pembersihan, penggabungan, dan pembentukan fitur untuk 3 juta baris selesai dalam sekitar 34 detik, dan seluruh program termasuk pelatihan model selesai dalam sekitar 6 menit.
+
+\section{Analisis Data}
+Pada tahap ini Spark menghitung ringkasan data (jumlah per tanggal, per provinsi, per kategori, dan sebagainya). Hanya hasil ringkasan yang kecil yang kemudian digambar dengan Matplotlib.
+
+\subsection{Tren Penjualan Harian}
+Gambar~\ref{fig:daily} menunjukkan bahwa penjualan naik dari sekitar 300--500 ribu unit per hari pada 2013 menjadi 700--900 ribu unit per hari pada 2017. Pola naik-turun mingguan terlihat jelas. Penjualan tertinggi terjadi menjelang Natal, sedangkan setiap 1 Januari penjualan hampir nol karena toko tutup. Penjualan juga melonjak pada minggu-minggu setelah gempa Manab\'i (16 April 2016).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\linewidth]{Total-Penjualan-harian-seluruh-toko.png}
+\caption{Total penjualan harian seluruh toko}
+\label{fig:daily}
+\end{figure}
+
+\subsection{Penjualan per Provinsi dan Pola Mingguan}
+Provinsi Pichincha, tempat ibu kota Quito, memiliki 19 toko dan menyumbang 54,5\% dari seluruh penjualan, diikuti Guayas dengan 11 toko (Gambar~\ref{fig:state}). Penjualan tertinggi terjadi pada hari Minggu, yaitu 63,3\% lebih tinggi daripada hari terendah (Kamis), disusul hari Sabtu (Gambar~\ref{fig:dow}). Artinya stok dan jumlah karyawan perlu ditambah menjelang akhir pekan.
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{0.55\linewidth}
+  \centering
+  \includegraphics[width=\linewidth]{Total-Penjualan-per-provinsi.png}
+  \caption{Total penjualan per provinsi}
+  \label{fig:state}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.43\linewidth}
+  \centering
+  \includegraphics[width=\linewidth]{Pola-penjualan-per-hari.png}
+  \caption{Rata-rata penjualan per hari}
+  \label{fig:dow}
+\end{minipage}
+\end{figure}
+
+Gambar~\ref{fig:heatmap} membandingkan penjualan setiap bulan dengan rata-rata provinsi tersebut pada tahun yang sama. Desember selalu menjadi bulan tersibuk di semua provinsi. Pastaza bernilai nol hingga akhir 2015 karena tokonya baru dibuka saat itu. Santa Elena, yang tokonya berada di kota pantai Salinas, ramai setiap Februari--Maret pada musim liburan pantai dan Karnaval.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\linewidth]{Indeks-penjualan-bulanan-per-provinsi.png}
+\caption{Indeks penjualan bulanan per provinsi (1 = rata-rata provinsi pada tahun yang sama)}
+\label{fig:heatmap}
+\end{figure}
+
+\subsection{Kategori Produk dan Promosi}
+Kategori terlaris adalah GROCERY I, diikuti BEVERAGES, PRODUCE, CLEANING, dan DAIRY (Gambar~\ref{fig:family}). Promosi terjadi pada 20,4\% data. Jika dibandingkan di dalam kategori yang sama, penjualan saat promosi rata-rata (median) 111,8\% lebih tinggi daripada saat tidak promosi. Kenaikan terbesar terlihat pada PRODUCE dan BEVERAGES (Gambar~\ref{fig:promo}). Karena efek promosi berbeda di setiap kategori, model yang mampu menangkap pola tidak linear lebih cocok digunakan.
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{0.49\linewidth}
+  \centering
+  \includegraphics[width=\linewidth]{10-kategori-produk-terlaris.png}
+  \caption{Sepuluh kategori terlaris}
+  \label{fig:family}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.49\linewidth}
+  \centering
+  \includegraphics[width=\linewidth]{Efek-promosi-pada-kategori-terlaris.png}
+  \caption{Penjualan dengan dan tanpa promosi}
+  \label{fig:promo}
+\end{minipage}
+\end{figure}
+
+\subsection{Sebaran Nilai Penjualan}
+Sebaran penjualan sangat timpang, dengan nilai kemencengan (\textit{skewness}) 6,33. Setelah diubah dengan $\ln(1+y)$, nilainya turun menjadi 0,41 sehingga sebarannya jauh lebih seimbang (Gambar~\ref{fig:target}). Inilah alasan model dilatih pada skala logaritma.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\linewidth]{unit-sales-dan-log1p.png}
+\caption{Sebaran penjualan sebelum dan sesudah transformasi logaritma}
+\label{fig:target}
+\end{figure}
+
+\section{Hasil Pemodelan}
+Tabel~\ref{tab:hasil} dan Gambar~\ref{fig:model} menunjukkan hasil keempat model pada data uji.
+
+\begin{table}[H]
+\centering
+\caption{Hasil model pada data uji (2--15 Agustus 2017)}
+\label{tab:hasil}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{|l|r|r|r|r|r|r|r|}
+\hline
+\textbf{Model} & \textbf{RMSLE} & \textbf{NWRMSLE} & \textbf{MAE} & \textbf{RMSE} & \textbf{WAPE} & $\mathbf{R^2}$ & \textbf{Waktu (dtk)} \\ \hline
+Pembanding sederhana & 0,5572 & 0,5467 & 95,54 & 322,65 & 20,8\% & 0,951 & 0 \\ \hline
+Linear Regression & 0,5728 & 0,5644 & 139,45 & 469,14 & 30,4\% & 0,948 & 12 \\ \hline
+Random Forest & 0,4586 & 0,4500 & 81,04 & 292,64 & 17,7\% & 0,967 & 90 \\ \hline
+\textbf{Gradient-Boosted Trees} & \textbf{0,4237} & \textbf{0,4171} & \textbf{77,17} & \textbf{260,03} & \textbf{16,8\%} & \textbf{0,972} & 190 \\ \hline
+\end{tabular}}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth]{RMSLE-dan-WAPE.png}
+\caption{Perbandingan RMSLE dan WAPE antarmodel (model terbaik ditandai oranye)}
+\label{fig:model}
+\end{figure}
+
+Gradient-Boosted Trees menjadi model terbaik dengan RMSLE 0,4237, atau 23,9\% lebih baik daripada model pembanding sederhana (0,5572), dengan WAPE 16,8\%. Random Forest berada di urutan kedua. Linear Regression justru lebih buruk daripada model pembanding, karena pengaruh promosi, hari, dan kategori saling berkaitan dan tidak bisa dijumlahkan secara lurus (linear). Waktu latih Gradient-Boosted Trees paling lama (190 detik), tetapi masih wajar untuk hampir 3 juta baris data.
+
+\section{Evaluasi Prediksi}
+\subsection{Total Penjualan Harian}
+Gambar~\ref{fig:avp} membandingkan total penjualan aktual dan hasil prediksi per hari. Prediksi mengikuti pola naik-turun dengan baik, dan total prediksi selama 14 hari hanya berselisih 2,7\% dari total aktual. Selisih terbesar terjadi pada 11--13 Agustus, yaitu akhir pekan panjang karena libur nasional \textit{Primer Grito de Independencia} dipindahkan ke 11 Agustus.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.82\linewidth]{Aktual-vs-prediksi-total-harian.png}
+\caption{Total penjualan harian aktual dan prediksi}
+\label{fig:avp}
+\end{figure}
+
+\subsection{Prediksi per Kategori Produk}
+Gambar~\ref{fig:item} menunjukkan prediksi harian tiga kategori terlaris untuk seluruh toko. Kesalahannya kecil, yaitu 4,2\% untuk GROCERY I serta 5,7\% untuk BEVERAGES dan PRODUCE, sehingga hasilnya dapat dipakai untuk merencanakan pengadaan barang.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.72\linewidth]{Kategori-GROCERY-BEVERAGES-PRODUCE.png}
+\caption{Prediksi dan penjualan aktual tiga kategori terlaris}
+\label{fig:item}
+\end{figure}
+
+\subsection{Kesalahan per Provinsi dan per Kategori}
+Ketepatan prediksi tidak sama di setiap wilayah (Gambar~\ref{fig:errstate}). WAPE terendah ada di Bol\'ivar (sekitar 14\%) dan tertinggi di Santa Elena (sekitar 30\%), yang penjualannya sangat musiman. Per kategori (Gambar~\ref{fig:errfam}), produk kebutuhan sehari-hari seperti DAIRY, BREAD/BAKERY, PRODUCE, dan GROCERY I memiliki WAPE sekitar 13--15\%. Sebaliknya, kategori yang jarang terjual seperti BOOKS, HOME APPLIANCES, dan BABY CARE memiliki kesalahan di atas 100\% karena penjualannya kebanyakan nol dan hanya sesekali satu atau dua unit. Untuk wilayah dan kategori tersebut, stok cadangan perlu dibuat lebih besar.
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{0.49\linewidth}
+  \centering
+  \includegraphics[width=\linewidth]{Galat-prediksi-per-provinsi.png}
+  \caption{WAPE per provinsi}
+  \label{fig:errstate}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.49\linewidth}
+  \centering
+  \includegraphics[width=\linewidth]{Galat-prediksi-per-kategori-produk.png}
+  \caption{WAPE per kategori produk}
+  \label{fig:errfam}
+\end{minipage}
+\end{figure}
+
+\subsection{Faktor Paling Berpengaruh}
+Gambar~\ref{fig:fi} menunjukkan tingkat kepentingan fitur pada Gradient-Boosted Trees. Fitur terpenting adalah penjualan 14 hari sebelumnya (0,656), diikuti rata-rata penjualan dua minggu (0,068), kategori produk (0,054), harga minyak (0,043), dan tanggal dalam bulan (0,035). Artinya, penjualan suatu toko dan kategori cenderung stabil, sedangkan kalender, hari gajian, dan promosi menggeser penjualan dari tingkat biasanya. Harga minyak perlu ditafsirkan dengan hati-hati, karena penurunannya pada 2014--2016 terjadi bersamaan dengan bertambahnya toko, sehingga fitur ini kemungkinan juga menggambarkan perubahan waktu.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.52\linewidth]{Feature-importance.png}
+\caption{Lima belas fitur terpenting}
+\label{fig:fi}
+\end{figure}
+
+
+% ===== Kesimpulan.tex =====
+\chapter{Kesimpulan dan Saran}
+
+\section{Kesimpulan}
+\begin{enumerate}
+  \item Apache Spark berhasil mengolah seluruh 3.000.888 baris data penjualan dari lima tabel, meliputi pembersihan, penggabungan, transformasi, dan pembentukan 27 fitur. Seluruh program berjalan sekitar 6 menit di laptop dengan RAM 12 GB.
+  \item Gradient-Boosted Trees adalah model terbaik dengan RMSLE 0,4237 dan WAPE 16,8\%, atau 23,9\% lebih baik daripada model pembanding sederhana. Untuk tiga kategori terlaris, kesalahan prediksi harian hanya 4,2--5,7\%.
+  \item Penjualan paling banyak terjadi di Pichincha (54,5\%), pada hari Minggu, dan pada bulan Desember. Promosi menaikkan penjualan sekitar 112\%. Faktor terpenting untuk meramal adalah penjualan 14 hari sebelumnya.
+  \item Prediksi kurang tepat untuk kategori yang jarang terjual dan untuk toko dengan pola musiman yang kuat, seperti di Santa Elena.
+\end{enumerate}
+
+\section{Saran}
+\begin{enumerate}
+  \item Menguji model pada beberapa periode yang berbeda dan mencari pengaturan model terbaik secara otomatis.
+  \item Membuat model khusus untuk kategori yang jarang terjual.
+  \item Menjalankan program yang sama di klaster Spark untuk data yang lebih besar, misalnya data penjualan per produk.
+\end{enumerate}
+
+
+\cleardoublepage
+\addcontentsline{toc}{chapter}{Daftar Pustaka}
+\begin{thebibliography}{9}
+\bibitem[Breiman(2001)]{breiman2001random}
+Breiman, L. (2001), `Random forests', \emph{Machine Learning} \textbf{45}(1), 5--32.
+
+\bibitem[Cook et~al.(2021)]{kaggle2021storesales}
+Cook, A., DanB, Inversion \& Holbrook, R. (2021), `Store Sales -- Time Series Forecasting', Kaggle competition dataset. \url{https://www.kaggle.com/competitions/store-sales-time-series-forecasting}
+
+\bibitem[Friedman(2001)]{friedman2001greedy}
+Friedman, J.~H. (2001), `Greedy function approximation: A gradient boosting machine', \emph{The Annals of Statistics} \textbf{29}(5), 1189--1232.
+
+\bibitem[Meng et~al.(2016)]{meng2016mllib}
+Meng, X., Bradley, J., Yavuz, B., Sparks, E., Venkataraman, S., Liu, D., Freeman, J., Tsai, D.~B., Amde, M., Owen, S., Xin, D., Xin, R., Franklin, M.~J., Zadeh, R., Zaharia, M. \& Talwalkar, A. (2016), `{MLlib}: Machine learning in {A}pache {S}park', \emph{Journal of Machine Learning Research} \textbf{17}(34), 1--7.
+
+\bibitem[Zaharia et~al.(2016)]{zaharia2016spark}
+Zaharia, M., Xin, R.~S., Wendell, P., Das, T., Armbrust, M., Dave, A., Meng, X., Rosen, J., Venkataraman, S., Franklin, M.~J., Ghodsi, A., Gonzalez, J., Shenker, S. \& Stoica, I. (2016), `Apache {S}park: A unified engine for big data processing', \emph{Communications of the ACM} \textbf{59}(11), 56--65.
+\end{thebibliography}
+
+\cleardoublepage
+\addcontentsline{toc}{chapter}{Lampiran: Cara Menjalankan Program}
+
+% ===== LampiranA.tex =====
+\chapter*{Lampiran: Cara Menjalankan Program}
+\raggedright
+
+Kode program tersedia di \Repo.
+
+\begin{enumerate}
+  \item Pasang Python 3.9--3.12 dan Java (JDK 17 atau lebih baru).
+  \item Unduh dataset dari \url{https://www.kaggle.com/competitions/store-sales-time-series-forecasting/data}, lalu salin \texttt{train.csv}, \texttt{stores.csv}, \texttt{oil.csv}, \texttt{holidays\_events.csv}, dan \texttt{transactions.csv} ke folder \texttt{data/raw/}.
+  \item Buat lingkungan Python di folder tanpa spasi, lalu pasang pustaka yang dibutuhkan:\\
+  \texttt{python -m venv D:\textbackslash venvs\textbackslash favorita}\\
+  \texttt{D:\textbackslash venvs\textbackslash favorita\textbackslash Scripts\textbackslash python -m pip install -r requirements.txt}
+  \item Buka folder proyek di Antigravity atau VS Code, buka \texttt{notebook\_pipeline.ipynb}, pilih kernel \texttt{Python (favorita-spark)}, lalu klik \textit{Run All}. Seluruh proses membutuhkan sekitar 10 menit.
+  \item Sebagai alternatif tanpa notebook, jalankan:\\
+  \texttt{D:\textbackslash venvs\textbackslash favorita\textbackslash Scripts\textbackslash python run\_pipeline.py --data-dir data/raw}
+  \item Grafik tersimpan di \texttt{report/figures/} dan angka hasil di \texttt{outputs/metrics.json}.
+\end{enumerate}
+
+
+\end{document}

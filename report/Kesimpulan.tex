@@ -1,0 +1,16 @@
+\chapter{Kesimpulan dan Saran}
+
+\section{Kesimpulan}
+\begin{enumerate}
+  \item Apache Spark berhasil mengolah seluruh 3.000.888 baris data penjualan dari lima tabel, meliputi pembersihan, penggabungan, transformasi, dan pembentukan 27 fitur. Seluruh program berjalan sekitar 6 menit di laptop dengan RAM 12 GB.
+  \item Gradient-Boosted Trees adalah model terbaik dengan RMSLE 0,4237 dan WAPE 16,8\%, atau 23,9\% lebih baik daripada model pembanding sederhana. Untuk tiga kategori terlaris, kesalahan prediksi harian hanya 4,2--5,7\%.
+  \item Penjualan paling banyak terjadi di Pichincha (54,5\%), pada hari Minggu, dan pada bulan Desember. Promosi menaikkan penjualan sekitar 112\%. Faktor terpenting untuk meramal adalah penjualan 14 hari sebelumnya.
+  \item Prediksi kurang tepat untuk kategori yang jarang terjual dan untuk toko dengan pola musiman yang kuat, seperti di Santa Elena.
+\end{enumerate}
+
+\section{Saran}
+\begin{enumerate}
+  \item Menguji model pada beberapa periode yang berbeda dan mencari pengaturan model terbaik secara otomatis.
+  \item Membuat model khusus untuk kategori yang jarang terjual.
+  \item Menjalankan program yang sama di klaster Spark untuk data yang lebih besar, misalnya data penjualan per produk.
+\end{enumerate}

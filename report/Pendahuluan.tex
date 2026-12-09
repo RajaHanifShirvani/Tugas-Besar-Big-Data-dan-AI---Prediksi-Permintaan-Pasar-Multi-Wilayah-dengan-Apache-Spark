@@ -1,0 +1,36 @@
+\chapter{Pendahuluan}
+
+\section{Latar Belakang}
+Peritel bahan pangan harus memutuskan jumlah stok setiap hari untuk setiap toko dan setiap kelompok produk. Stok yang terlalu sedikit membuat rak kosong, sedangkan stok yang berlebih menimbulkan biaya penyimpanan dan pemborosan, terutama untuk produk yang mudah rusak. Karena itu perusahaan membutuhkan perkiraan permintaan yang akurat.
+
+Pada tugas besar ini dipilih studi kasus 2, yaitu prediksi permintaan pasar. Data yang digunakan adalah data penjualan jaringan supermarket Corporaci\'on Favorita di Ekuador \citep{kaggle2021storesales}. Data ini berjumlah lebih dari tiga juta baris yang tersebar di lima tabel, sehingga diolah menggunakan Apache Spark sebagai alat Big Data \citep{zaharia2016spark}. Model prediksi dibangun dengan Spark MLlib \citep{meng2016mllib}.
+
+\section{Tujuan}
+\begin{enumerate}[noitemsep]
+  \item Mengolah seluruh data penjualan (pembersihan, penggabungan tabel, dan transformasi) menggunakan Apache Spark.
+  \item Membangun model untuk memprediksi penjualan harian setiap toko dan setiap kategori produk untuk 14 hari ke depan.
+  \item Membandingkan beberapa model, lalu menampilkan dan menafsirkan hasilnya dalam bentuk grafik.
+\end{enumerate}
+
+\section{Dataset}
+Dataset \textit{Store Sales -- Time Series Forecasting} diunduh dari Kaggle. Data mencakup 54 toko di 22 kota dan 16 provinsi, 33 kategori produk, dengan periode 1 Januari 2013 sampai 15 Agustus 2017. Tabel~\ref{tab:dataset} menjelaskan isi setiap berkas.
+
+\begin{table}[H]
+\centering
+\caption{Berkas dalam dataset}
+\label{tab:dataset}
+\footnotesize
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{|l|r|X|}
+\hline
+\textbf{Berkas} & \textbf{Baris} & \textbf{Isi} \\ \hline
+\texttt{train.csv} & 3.000.888 & penjualan harian per toko dan per kategori produk, beserta jumlah produk yang sedang dipromosikan \\ \hline
+\texttt{stores.csv} & 54 & kota, provinsi, tipe, dan klaster setiap toko \\ \hline
+\texttt{oil.csv} & 1.218 & harga minyak harian (Ekuador adalah negara pengekspor minyak) \\ \hline
+\texttt{holidays\_events.csv} & 350 & hari libur nasional, provinsi, dan kota, serta peristiwa khusus \\ \hline
+\texttt{transactions.csv} & 83.488 & jumlah transaksi (struk) per toko per hari \\ \hline
+\end{tabularx}
+\end{table}
+
+\section{Alat yang Digunakan}
+Program ditulis dalam Python 3.10 dan dijalankan di laptop Windows dengan RAM 12 GB. Pengolahan data dan pelatihan model menggunakan Apache Spark 3.5.3 (PySpark dan Spark MLlib), sedangkan grafik dibuat dengan Matplotlib. Seluruh langkah disusun dalam berkas Jupyter Notebook \texttt{notebook\_pipeline.ipynb} sehingga setiap tahap dapat dijalankan dan dilihat hasilnya satu per satu.

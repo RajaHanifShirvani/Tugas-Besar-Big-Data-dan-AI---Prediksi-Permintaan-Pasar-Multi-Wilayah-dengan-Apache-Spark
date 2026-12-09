@@ -1,0 +1,97 @@
+name: Store Sales Demand Forecasting Pipeline
+
+# Dijalankan manual dari tab "Actions" -> "Run workflow"
+on:
+  workflow_dispatch:
+    inputs:
+      start:
+        description: "Tanggal awal periode analisis"
+        default: "2013-01-01"
+      end:
+        description: "Tanggal akhir periode analisis"
+        default: "2017-08-15"
+      sample:
+        description: "Fraksi data latih (0-1], turunkan bila kehabisan memori"
+        default: "1.0"
+      fast:
+        description: "Mode cepat (model lebih kecil)"
+        type: boolean
+        default: false
+      commit_results:
+        description: "Commit grafik & results_values.tex kembali ke repositori"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+jobs:
+  run-pipeline:
+    runs-on: ubuntu-latest          # 4 vCPU, 16 GB RAM, ~14 GB SSD
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Info ruang disk
+        run: df -h /
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Instal dependensi
+        run: |
+          pip install -r requirements.txt
+          sudo apt-get -qq install -y unzip
+
+      - name: Cache dataset Kaggle
+        id: cache-data
+        uses: actions/cache@v4
+        with:
+          path: data/raw
+          key: store-sales-raw-v1
+
+      - name: Unduh dataset dari Kaggle
+        if: steps.cache-data.outputs.cache-hit != 'true'
+        env:
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+        run: bash scripts/download_data.sh data/raw
+
+      - name: Jalankan pipeline Spark
+        run: |
+          python run_pipeline.py --data-dir data/raw \
+            --start "${{ inputs.start }}" --end "${{ inputs.end }}" \
+            --sample "${{ inputs.sample }}" --driver-memory 12g --cores 4 \
+            ${{ inputs.fast && '--fast' || '' }} 2>&1 | grep -v WARN | tee outputs_log.txt
+
+      - name: Ringkasan hasil
+        run: |
+          echo "## Hasil model" >> $GITHUB_STEP_SUMMARY
+          python -c "import json;r=json.load(open('outputs/metrics.json'));print('| Model | RMSLE | NWRMSLE | WAPE |\n|---|---|---|---|');[print(f\"| {m['model']} | {m['rmsle']:.4f} | {m['nwrmsle']:.4f} | {100*m['wape']:.1f}% |\") for m in r]" >> $GITHUB_STEP_SUMMARY
+
+      - name: Unggah artefak (grafik, metrik, nilai laporan)
+        uses: actions/upload-artifact@v4
+        with:
+          name: hasil-laporan
+          path: |
+            report/figures/*.png
+            report/results_values.tex
+            outputs/*.json
+            outputs_log.txt
+
+      - name: Commit hasil ke repositori
+        if: inputs.commit_results
+        run: |
+          mkdir -p results && cp outputs/*.json outputs_log.txt results/
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add report/figures/*.png report/results_values.tex results/
+          git commit -m "Hasil pipeline ${{ inputs.start }} s.d. ${{ inputs.end }}" || echo "Tidak ada perubahan"
+          git push

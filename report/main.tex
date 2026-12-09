@@ -1,0 +1,104 @@
+%% Laporan Tugas Besar Artificial Intelligence dan Big Data
+%% Format mengikuti template Telkom University (Dr. Putu Harry Gunawan), disederhanakan.
+%% Isi laporan mengikuti alur notebook_pipeline.ipynb.
+%% Kompilasi: pdfLaTeX -> BibTeX -> pdfLaTeX -> pdfLaTeX (Overleaf melakukannya otomatis).
+
+\documentclass[a4paper,12pt,oneside]{book}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+
+\usepackage[authoryear,round]{natbib}
+\usepackage{sectsty}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage[table]{xcolor}
+\usepackage{anysize}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage[bahasa]{babel}
+\usepackage{indentfirst}
+\usepackage{geometry}
+\marginsize{4cm}{3cm}{3cm}{3cm} %{left}{right}{top}{bottom}
+\usepackage[compact]{titlesec}
+\usepackage{etoolbox}
+\usepackage{tabularx}
+\usepackage{float}
+\usepackage{enumitem}
+
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,allcolors=black,urlcolor=blue}
+
+\makeatletter
+\patchcmd{\ttlh@hang}{\parindent\z@}{\parindent\z@\leavevmode}{}{}
+\patchcmd{\ttlh@hang}{\noindent}{}{}{}
+\makeatother
+
+\newcommand{\bigsize}{\fontsize{16pt}{14pt}\selectfont}
+\chapterfont{\centering\bigsize\bfseries}
+\sectionfont{\large\bfseries}
+\renewcommand{\thechapter}{\Roman{chapter}}
+\renewcommand\thesection{\arabic{chapter}.\arabic{section}}
+\renewcommand\thesubsection{\thesection.\arabic{subsection}}
+\renewcommand{\theequation}{\arabic{chapter}.\arabic{equation}}
+\renewcommand{\thefigure}{\arabic{chapter}.\arabic{figure}}
+\renewcommand{\thetable}{\arabic{chapter}.\arabic{table}}
+
+\renewcommand\bibname{Daftar Pustaka}
+\addto{\captionsbahasa}{\renewcommand{\bibname}{Daftar Pustaka}}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\cfoot{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+
+% Gambar hasil program ada di folder figures/ (dibuat otomatis oleh notebook / run_pipeline.py)
+\graphicspath{{figures/}{./}}
+
+\makeatletter
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%  IDENTITAS -- WAJIB DIISI (ganti semua teks di dalam [ ... ])
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\title{Prediksi Permintaan Pasar Multi-Wilayah Menggunakan Apache Spark pada Data Penjualan Ritel Corporaci\'on Favorita}\let\Title\@title
+\author{[Nama Anggota 1]}  \let\Author\@author
+\newcommand{\NIM}{[NIM Anggota 1]}
+\newcommand{\AnggotaDua}{[Nama Anggota 2]}
+\newcommand{\NIMDua}{[NIM Anggota 2]}
+\newcommand{\Prodi}{[Nama Program Studi]}
+\newcommand{\Fakultas}{[Nama Fakultas]}
+\newcommand{\Kelas}{[Kode Kelas]}
+\newcommand{\MataKuliah}{Artificial Intelligence dan Big Data}
+\newcommand{\Dosen}{[Nama Dosen Pengampu]}
+\newcommand{\Repo}{\url{https://github.com/[username]/favorita-demand-forecasting}}
+\date{2026}           \let\Date\@date
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\makeatother
+\linespread{1}
+
+\begin{document}
+
+\pagenumbering{roman}
+\begin{titlepage}
+\thispagestyle{empty}
+\input{Cover}
+\end{titlepage}
+
+\cleardoublepage
+\tableofcontents
+
+\cleardoublepage
+\pagenumbering{arabic}
+\include{Pendahuluan}
+\include{Metodologi}
+\include{Hasil-dan-Pembahasan}
+\include{Kesimpulan}
+
+\cleardoublepage
+\addcontentsline{toc}{chapter}{Daftar Pustaka}
+\bibliographystyle{agsm}
+\bibliography{References}
+
+\cleardoublepage
+\addcontentsline{toc}{chapter}{Lampiran: Cara Menjalankan Program}
+\input{LampiranA}
+
+\end{document}

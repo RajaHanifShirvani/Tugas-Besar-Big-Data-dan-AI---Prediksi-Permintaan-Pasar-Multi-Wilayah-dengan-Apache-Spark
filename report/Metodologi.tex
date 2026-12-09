@@ -1,0 +1,71 @@
+\chapter{Metodologi}
+
+Pengerjaan dibagi menjadi beberapa tahap yang sama dengan urutan sel pada notebook: menyalakan Spark, membaca data, membersihkan dan menggabungkan data, membentuk fitur, analisis data, pemodelan, lalu evaluasi.
+
+\section{Menyalakan Apache Spark}
+Spark dijalankan dalam mode lokal dengan 4 \textit{core} dan memori 4 GB. Data dibagi menjadi beberapa partisi yang diproses secara paralel oleh setiap \textit{core}. Jumlah \textit{core} sengaja dibatasi karena saat dicoba dengan 16 \textit{core}, pelatihan Random Forest kehabisan memori. Kode yang sama dapat dijalankan di klaster Spark hanya dengan mengganti pengaturan \textit{master}.
+
+\section{Membaca Data}
+Berkas \texttt{train.csv} dibaca dengan skema kolom yang sudah ditentukan, sehingga Spark tidak perlu membaca berkas dua kali untuk menebak tipe data. Spark kemudian menghitung seluruh baris (3.000.888 baris, sekitar 31 detik) dan mengambil periode yang dianalisis, ditambah 42 hari sebelumnya yang dibutuhkan untuk menghitung fitur penjualan masa lalu.
+
+\section{Pembersihan dan Penggabungan Data}
+\begin{itemize}[noitemsep]
+  \item Baris yang kosong atau ganda dihapus, penjualan negatif diubah menjadi 0, dan jumlah promosi yang kosong diisi 0.
+  \item Harga minyak hanya tercatat pada hari kerja dan memiliki 43 nilai kosong. Nilai ini diisi dengan harga hari sebelumnya (atau hari sesudahnya untuk data paling awal).
+  \item Hari libur yang dipindahkan ke tanggal lain tidak dihitung pada tanggal aslinya. Peristiwa khusus seperti gempa Manab\'i 2016 dan Black Friday dipisahkan dari hari libur.
+  \item Tabel penjualan digabung dengan tabel toko, harga minyak, hari libur, dan jumlah transaksi. Karena keempat tabel tersebut kecil, Spark mengirim salinannya ke setiap partisi (\textit{broadcast join}), sehingga tabel penjualan yang besar tidak perlu dipindah-pindahkan. Hari libur digabung sesuai cakupannya: libur nasional dengan tanggal, libur provinsi dengan tanggal dan provinsi toko, dan libur kota dengan tanggal dan kota toko.
+  \item Nilai penjualan diubah menjadi $y = \ln(1 + \text{penjualan})$ karena sebaran penjualan sangat timpang. Sebagian kecil kategori terjual sangat banyak, sedangkan sebagian besar sedikit.
+\end{itemize}
+
+\section{Pembentukan Fitur}
+Fitur adalah informasi yang diberikan kepada model untuk menebak penjualan. Tabel~\ref{tab:fitur} menunjukkan 27 fitur yang dibentuk. Fitur penjualan masa lalu dihitung dengan fungsi jendela (\textit{window function}) Spark yang dikelompokkan per toko dan kategori serta diurutkan per tanggal.
+
+Model diminta meramal hingga 14 hari ke depan, sehingga pada saat meramal, penjualan 13 hari terakhir belum diketahui. Karena itu semua fitur penjualan masa lalu hanya memakai data paling lambat 14 hari sebelumnya. Dengan cara ini model tidak ``mencontek'' informasi yang belum tersedia di dunia nyata.
+
+\begin{table}[H]
+\centering
+\caption{Fitur yang digunakan model}
+\label{tab:fitur}
+\footnotesize
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{|l|X|}
+\hline
+\textbf{Kelompok} & \textbf{Fitur} \\ \hline
+Kalender & hari dalam minggu, tanggal, bulan, minggu ke-, akhir pekan, hari gajian (tanggal 15 dan akhir bulan) \\ \hline
+Penjualan masa lalu & penjualan 14, 21, dan 28 hari sebelumnya; rata-rata penjualan hari ke-27 s.d.\ ke-14 dan hari ke-41 s.d.\ ke-14 sebelumnya; rata-rata penjualan toko--kategori \\ \hline
+Promosi & jumlah produk yang dipromosikan hari itu dan rata-rata promosi dua minggu sebelumnya \\ \hline
+Hari libur & libur nasional, libur provinsi, libur kota, peristiwa khusus \\ \hline
+Lainnya & harga minyak, jumlah transaksi toko 14 hari sebelumnya beserta rata-ratanya, klaster toko, produk mudah rusak \\ \hline
+Kategori & kategori produk, tipe toko, kota, provinsi \\ \hline
+\end{tabularx}
+\end{table}
+
+\section{Pemodelan}
+Data dibagi berdasarkan waktu. Data latih adalah 1 Januari 2013 sampai 1 Agustus 2017 (2.975.940 baris), dan data uji adalah 14 hari terakhir, yaitu 2--15 Agustus 2017 (24.948 baris). Pembagian ini meniru kondisi nyata: model belajar dari masa lalu lalu meramal masa depan. Empat model dibandingkan, seperti terlihat pada Tabel~\ref{tab:model}.
+
+\begin{table}[H]
+\centering
+\caption{Model yang dibandingkan}
+\label{tab:model}
+\footnotesize
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{|l|X|}
+\hline
+\textbf{Model} & \textbf{Alasan pemilihan} \\ \hline
+Pembanding sederhana & menganggap penjualan sama dengan rata-rata dua minggu yang tersedia, sebagai batas bawah \\ \hline
+Linear Regression & model sederhana dan cepat. Kategori diubah menjadi angka biner dan semua fitur diseragamkan skalanya \\ \hline
+Random Forest \citep{breiman2001random} & gabungan 50 pohon keputusan yang hasilnya dirata-ratakan. Mampu menangkap pola tidak linear, misalnya efek promosi yang berbeda di setiap kategori \\ \hline
+Gradient-Boosted Trees \citep{friedman2001greedy} & 60 pohon keputusan yang dibangun berurutan, setiap pohon memperbaiki kesalahan pohon sebelumnya. Umumnya paling akurat untuk data tabel \\ \hline
+\end{tabularx}
+\end{table}
+
+\section{Ukuran Evaluasi}
+Ukuran utama adalah RMSLE, yaitu rata-rata selisih kuadrat antara prediksi dan nilai aktual pada skala logaritma. Ukuran ini menilai kesalahan secara relatif, sehingga toko kecil dan toko besar dinilai setara. RMSLE juga merupakan ukuran resmi kompetisi Kaggle untuk dataset ini.
+\begin{equation}
+\text{RMSLE} = \sqrt{\frac{1}{n}\sum_{i=1}^{n}\left(\ln(1+\hat{y}_i) - \ln(1+y_i)\right)^2}
+\end{equation}
+Sebagai pelengkap digunakan WAPE, yaitu total kesalahan dibagi total penjualan aktual. Misalnya, WAPE 17\% berarti total kesalahan prediksi sebesar 17\% dari total penjualan.
+\begin{equation}
+\text{WAPE} = \frac{\sum_i |\hat{y}_i - y_i|}{\sum_i y_i} \times 100\%
+\end{equation}
+Selain itu dilaporkan juga MAE (rata-rata kesalahan dalam unit), RMSE, $R^2$, dan NWRMSLE, yaitu RMSLE yang memberi bobot 1,25 untuk kategori produk yang mudah rusak.

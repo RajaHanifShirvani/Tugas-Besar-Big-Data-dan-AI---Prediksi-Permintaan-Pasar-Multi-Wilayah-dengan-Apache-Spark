@@ -1,0 +1,145 @@
+\chapter{Hasil dan Pembahasan}
+
+\section{Hasil Pengolahan Data}
+Data ternyata cukup bersih: tidak ditemukan baris ganda, nilai kosong, maupun penjualan negatif. Sebanyak 939.130 baris (31,3\%) memiliki penjualan nol. Nilai nol ini berasal dari kategori yang jarang terjual di toko tertentu, dari periode sebelum toko dibuka, dan dari hari ketika toko tutup (misalnya 1 Januari). Baris-baris tersebut tetap dipakai karena juga merupakan permintaan yang harus diramalkan. Pembacaan, pembersihan, penggabungan, dan pembentukan fitur untuk 3 juta baris selesai dalam sekitar 34 detik, dan seluruh program termasuk pelatihan model selesai dalam sekitar 6 menit.
+
+\section{Analisis Data}
+Pada tahap ini Spark menghitung ringkasan data (jumlah per tanggal, per provinsi, per kategori, dan sebagainya). Hanya hasil ringkasan yang kecil yang kemudian digambar dengan Matplotlib.
+
+\subsection{Tren Penjualan Harian}
+Gambar~\ref{fig:daily} menunjukkan bahwa penjualan naik dari sekitar 300--500 ribu unit per hari pada 2013 menjadi 700--900 ribu unit per hari pada 2017. Pola naik-turun mingguan terlihat jelas. Penjualan tertinggi terjadi menjelang Natal, sedangkan setiap 1 Januari penjualan hampir nol karena toko tutup. Penjualan juga melonjak pada minggu-minggu setelah gempa Manab\'i (16 April 2016).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\linewidth]{fig_daily_sales.png}
+\caption{Total penjualan harian seluruh toko}
+\label{fig:daily}
+\end{figure}
+
+\subsection{Penjualan per Provinsi dan Pola Mingguan}
+Provinsi Pichincha, tempat ibu kota Quito, memiliki 19 toko dan menyumbang 54,5\% dari seluruh penjualan, diikuti Guayas dengan 11 toko (Gambar~\ref{fig:state}). Penjualan tertinggi terjadi pada hari Minggu, yaitu 63,3\% lebih tinggi daripada hari terendah (Kamis), disusul hari Sabtu (Gambar~\ref{fig:dow}). Artinya stok dan jumlah karyawan perlu ditambah menjelang akhir pekan.
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{0.55\linewidth}
+  \centering
+  \includegraphics[width=\linewidth]{fig_sales_by_state.png}
+  \caption{Total penjualan per provinsi}
+  \label{fig:state}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.43\linewidth}
+  \centering
+  \includegraphics[width=\linewidth]{fig_dow.png}
+  \caption{Rata-rata penjualan per hari}
+  \label{fig:dow}
+\end{minipage}
+\end{figure}
+
+Gambar~\ref{fig:heatmap} membandingkan penjualan setiap bulan dengan rata-rata provinsi tersebut pada tahun yang sama. Desember selalu menjadi bulan tersibuk di semua provinsi. Pastaza bernilai nol hingga akhir 2015 karena tokonya baru dibuka saat itu. Santa Elena, yang tokonya berada di kota pantai Salinas, ramai setiap Februari--Maret pada musim liburan pantai dan Karnaval.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\linewidth]{fig_heatmap_state_week.png}
+\caption{Indeks penjualan bulanan per provinsi (1 = rata-rata provinsi pada tahun yang sama)}
+\label{fig:heatmap}
+\end{figure}
+
+\subsection{Kategori Produk dan Promosi}
+Kategori terlaris adalah GROCERY I, diikuti BEVERAGES, PRODUCE, CLEANING, dan DAIRY (Gambar~\ref{fig:family}). Promosi terjadi pada 20,4\% data. Jika dibandingkan di dalam kategori yang sama, penjualan saat promosi rata-rata (median) 111,8\% lebih tinggi daripada saat tidak promosi. Kenaikan terbesar terlihat pada PRODUCE dan BEVERAGES (Gambar~\ref{fig:promo}). Karena efek promosi berbeda di setiap kategori, model yang mampu menangkap pola tidak linear lebih cocok digunakan.
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{0.49\linewidth}
+  \centering
+  \includegraphics[width=\linewidth]{fig_top_family.png}
+  \caption{Sepuluh kategori terlaris}
+  \label{fig:family}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.49\linewidth}
+  \centering
+  \includegraphics[width=\linewidth]{fig_promo_effect.png}
+  \caption{Penjualan dengan dan tanpa promosi}
+  \label{fig:promo}
+\end{minipage}
+\end{figure}
+
+\subsection{Sebaran Nilai Penjualan}
+Sebaran penjualan sangat timpang, dengan nilai kemencengan (\textit{skewness}) 6,33. Setelah diubah dengan $\ln(1+y)$, nilainya turun menjadi 0,41 sehingga sebarannya jauh lebih seimbang (Gambar~\ref{fig:target}). Inilah alasan model dilatih pada skala logaritma.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\linewidth]{fig_target_dist.png}
+\caption{Sebaran penjualan sebelum dan sesudah transformasi logaritma}
+\label{fig:target}
+\end{figure}
+
+\section{Hasil Pemodelan}
+Tabel~\ref{tab:hasil} menunjukkan hasil keempat model pada data uji.
+
+\begin{table}[H]
+\centering
+\caption{Hasil model pada data uji (2--15 Agustus 2017)}
+\label{tab:hasil}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{|l|r|r|r|r|r|r|r|}
+\hline
+\textbf{Model} & \textbf{RMSLE} & \textbf{NWRMSLE} & \textbf{MAE} & \textbf{RMSE} & \textbf{WAPE} & $\mathbf{R^2}$ & \textbf{Waktu (dtk)} \\ \hline
+Pembanding sederhana & 0,5572 & 0,5467 & 95,54 & 322,65 & 20,8\% & 0,951 & 0 \\ \hline
+Linear Regression & 0,5728 & 0,5644 & 139,45 & 469,14 & 30,4\% & 0,948 & 12 \\ \hline
+Random Forest & 0,4586 & 0,4500 & 81,04 & 292,64 & 17,7\% & 0,967 & 90 \\ \hline
+\textbf{Gradient-Boosted Trees} & \textbf{0,4237} & \textbf{0,4171} & \textbf{77,17} & \textbf{260,03} & \textbf{16,8\%} & \textbf{0,972} & 190 \\ \hline
+\end{tabular}
+\end{table}
+
+Gradient-Boosted Trees menjadi model terbaik dengan RMSLE 0,4237, atau 23,9\% lebih baik daripada model pembanding sederhana (0,5572), dengan WAPE 16,8\%. Random Forest berada di urutan kedua. Linear Regression justru lebih buruk daripada model pembanding, karena pengaruh promosi, hari, dan kategori saling berkaitan dan tidak bisa dijumlahkan secara lurus (linear). Waktu latih Gradient-Boosted Trees paling lama (190 detik), tetapi masih wajar untuk hampir 3 juta baris data.
+
+\section{Evaluasi Prediksi}
+\subsection{Total Penjualan Harian}
+Gambar~\ref{fig:avp} membandingkan total penjualan aktual dan hasil prediksi per hari. Prediksi mengikuti pola naik-turun dengan baik, dan total prediksi selama 14 hari hanya berselisih 2,7\% dari total aktual. Selisih terbesar terjadi pada 11--13 Agustus, yaitu akhir pekan panjang karena libur nasional \textit{Primer Grito de Independencia} dipindahkan ke 11 Agustus.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.82\linewidth]{fig_actual_vs_pred.png}
+\caption{Total penjualan harian aktual dan prediksi}
+\label{fig:avp}
+\end{figure}
+
+\subsection{Prediksi per Kategori Produk}
+Gambar~\ref{fig:item} menunjukkan prediksi harian tiga kategori terlaris untuk seluruh toko. Kesalahannya kecil, yaitu 4,2\% untuk GROCERY I serta 5,7\% untuk BEVERAGES dan PRODUCE, sehingga hasilnya dapat dipakai untuk merencanakan pengadaan barang.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.72\linewidth]{fig_item_forecast.png}
+\caption{Prediksi dan penjualan aktual tiga kategori terlaris}
+\label{fig:item}
+\end{figure}
+
+\subsection{Kesalahan per Provinsi dan per Kategori}
+Ketepatan prediksi tidak sama di setiap wilayah (Gambar~\ref{fig:errstate}). WAPE terendah ada di Bol\'ivar (sekitar 14\%) dan tertinggi di Santa Elena (sekitar 30\%), yang penjualannya sangat musiman. Per kategori (Gambar~\ref{fig:errfam}), produk kebutuhan sehari-hari seperti DAIRY, BREAD/BAKERY, PRODUCE, dan GROCERY I memiliki WAPE sekitar 13--15\%. Sebaliknya, kategori yang jarang terjual seperti BOOKS, HOME APPLIANCES, dan BABY CARE memiliki kesalahan di atas 100\% karena penjualannya kebanyakan nol dan hanya sesekali satu atau dua unit. Untuk wilayah dan kategori tersebut, stok cadangan perlu dibuat lebih besar.
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{0.49\linewidth}
+  \centering
+  \includegraphics[width=\linewidth]{fig_error_by_state.png}
+  \caption{WAPE per provinsi}
+  \label{fig:errstate}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.49\linewidth}
+  \centering
+  \includegraphics[width=\linewidth]{fig_error_by_family.png}
+  \caption{WAPE per kategori produk}
+  \label{fig:errfam}
+\end{minipage}
+\end{figure}
+
+\subsection{Faktor Paling Berpengaruh}
+Gambar~\ref{fig:fi} menunjukkan tingkat kepentingan fitur pada Gradient-Boosted Trees. Fitur terpenting adalah penjualan 14 hari sebelumnya (0,656), diikuti rata-rata penjualan dua minggu (0,068), kategori produk (0,054), harga minyak (0,043), dan tanggal dalam bulan (0,035). Artinya, penjualan suatu toko dan kategori cenderung stabil, sedangkan kalender, hari gajian, dan promosi menggeser penjualan dari tingkat biasanya. Harga minyak perlu ditafsirkan dengan hati-hati, karena penurunannya pada 2014--2016 terjadi bersamaan dengan bertambahnya toko, sehingga fitur ini kemungkinan juga menggambarkan perubahan waktu.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.52\linewidth]{fig_feature_importance.png}
+\caption{Lima belas fitur terpenting}
+\label{fig:fi}
+\end{figure}

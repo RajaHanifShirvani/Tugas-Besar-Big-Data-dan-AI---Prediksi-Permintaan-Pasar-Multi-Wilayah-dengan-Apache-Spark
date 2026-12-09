@@ -1,0 +1,15 @@
+\chapter*{Lampiran: Cara Menjalankan Program}
+
+Kode program tersedia di \Repo.
+
+\begin{enumerate}
+  \item Pasang Python 3.9--3.12 dan Java (JDK 17 atau lebih baru).
+  \item Unduh dataset dari \url{https://www.kaggle.com/competitions/store-sales-time-series-forecasting/data}, lalu salin \texttt{train.csv}, \texttt{stores.csv}, \texttt{oil.csv}, \texttt{holidays\_events.csv}, dan \texttt{transactions.csv} ke folder \texttt{data/raw/}.
+  \item Buat lingkungan Python di folder tanpa spasi, lalu pasang pustaka yang dibutuhkan:\\
+  \texttt{python -m venv D:\textbackslash venvs\textbackslash favorita}\\
+  \texttt{D:\textbackslash venvs\textbackslash favorita\textbackslash Scripts\textbackslash python -m pip install -r requirements.txt}
+  \item Buka folder proyek di Antigravity atau VS Code, buka \texttt{notebook\_pipeline.ipynb}, pilih kernel \texttt{Python (favorita-spark)}, lalu klik \textit{Run All}. Seluruh proses membutuhkan sekitar 10 menit.
+  \item Sebagai alternatif tanpa notebook, jalankan:\\
+  \texttt{D:\textbackslash venvs\textbackslash favorita\textbackslash Scripts\textbackslash python run\_pipeline.py --data-dir data/raw}
+  \item Grafik tersimpan di \texttt{report/figures/} dan angka hasil di \texttt{outputs/metrics.json}.
+\end{enumerate}
