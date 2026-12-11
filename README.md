@@ -4,7 +4,7 @@ Tugas Besar **Artificial Intelligence dan Big Data** — Studi Kasus 2: *Prediks
 
 | Anggota | NIM |
 |---|---|
-| Daniandra Prayusdisty Ilham | `03012300052` |
+| Daniandra Prayusdisty Ilham | `103012300052` |
 | Raja Hanif Shirvani | `103012300315` |
 
 Proyek ini memprediksi penjualan harian **per toko, per kategori produk** untuk 14 hari ke depan menggunakan
