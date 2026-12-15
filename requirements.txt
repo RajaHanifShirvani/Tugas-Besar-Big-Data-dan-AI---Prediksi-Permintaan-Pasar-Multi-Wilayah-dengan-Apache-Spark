@@ -5,3 +5,4 @@ matplotlib>=3.7
 pyarrow>=14
 kaggle>=1.6
 ipykernel>=6
+psutil>=5.9

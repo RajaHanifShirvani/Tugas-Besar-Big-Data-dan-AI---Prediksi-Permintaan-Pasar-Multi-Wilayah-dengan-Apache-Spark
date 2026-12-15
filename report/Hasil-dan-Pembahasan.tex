@@ -1,23 +1,27 @@
 \chapter{Hasil dan Pembahasan}
 
 \section{Hasil Pengolahan Data}
-Data ternyata cukup bersih: tidak ditemukan baris ganda, nilai kosong, maupun penjualan negatif. Sebanyak 939.130 baris (31,3\%) memiliki penjualan nol. Nilai nol ini berasal dari kategori yang jarang terjual di toko tertentu, dari periode sebelum toko dibuka, dan dari hari ketika toko tutup (misalnya 1 Januari). Baris-baris tersebut tetap dipakai karena juga merupakan permintaan yang harus diramalkan. Pembacaan, pembersihan, penggabungan, dan pembentukan fitur untuk 3 juta baris selesai dalam sekitar 34 detik, dan seluruh program termasuk pelatihan model selesai dalam sekitar 6 menit.
+Data tergolong bersih: tidak ada baris ganda, nilai kosong, maupun penjualan negatif. Namun 939.130 baris (31,3\%) memiliki penjualan nol, yang berasal dari dua sumber berbeda:
+\begin{itemize}[noitemsep]
+  \item 697.240 baris dari kategori yang memang tidak terjual di toko yang sedang buka. Ini permintaan nol yang sebenarnya dan tetap dipakai.
+  \item 241.890 baris dari hari ketika toko tutup (misalnya 1 Januari) atau belum dibuka. Ini bukan permintaan, sehingga dikeluarkan dari data latih.
+\end{itemize}
+Ditambah 67.089 baris yang belum memiliki riwayat penjualan, total 308.979 baris tidak dipakai untuk melatih. Data uji tidak diubah. Membaca, membersihkan, menggabungkan, membentuk fitur, dan menyimpannya sebagai Parquet selesai dalam 29,6 detik. Seluruh notebook selesai dalam 21,7 menit, sebagian besar untuk mencoba tujuh kombinasi pengaturan model.
 
 \section{Analisis Data}
-Pada tahap ini Spark menghitung ringkasan data (jumlah per tanggal, per provinsi, per kategori, dan sebagainya). Hanya hasil ringkasan yang kecil yang kemudian digambar dengan Matplotlib.
 
 \subsection{Tren Penjualan Harian}
-Gambar~\ref{fig:daily} menunjukkan bahwa penjualan naik dari sekitar 300--500 ribu unit per hari pada 2013 menjadi 700--900 ribu unit per hari pada 2017. Pola naik-turun mingguan terlihat jelas. Penjualan tertinggi terjadi menjelang Natal, sedangkan setiap 1 Januari penjualan hampir nol karena toko tutup. Penjualan juga melonjak pada minggu-minggu setelah gempa Manab\'i (16 April 2016).
+Nilai tengah penjualan harian naik dari sekitar 350 ribu unit pada 2013 menjadi 795 ribu unit pada 2017 (Gambar~\ref{fig:daily}), sejalan dengan bertambahnya toko. Pola mingguan sangat teratur, dan penjualan hampir nol setiap 1 Januari karena hampir semua toko tutup. Penjualan selalu ramai menjelang Natal, tetapi puncak tahunan tidak selalu terjadi saat itu. Puncak 2013 dan 2014 jatuh pada 23 Desember, sedangkan puncak 2016 terjadi pada 18 April, dua hari setelah gempa Manab\'i.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.9\linewidth]{fig_daily_sales.png}
+\includegraphics[width=0.75\linewidth]{fig_daily_sales.png}
 \caption{Total penjualan harian seluruh toko}
 \label{fig:daily}
 \end{figure}
 
-\subsection{Penjualan per Provinsi dan Pola Mingguan}
-Provinsi Pichincha, tempat ibu kota Quito, memiliki 19 toko dan menyumbang 54,5\% dari seluruh penjualan, diikuti Guayas dengan 11 toko (Gambar~\ref{fig:state}). Penjualan tertinggi terjadi pada hari Minggu, yaitu 63,3\% lebih tinggi daripada hari terendah (Kamis), disusul hari Sabtu (Gambar~\ref{fig:dow}). Artinya stok dan jumlah karyawan perlu ditambah menjelang akhir pekan.
+\subsection{Penjualan per Wilayah dan Pola Waktu}
+Pichincha, tempat ibu kota Quito, menyumbang 54,5\% penjualan dengan 19 toko, diikuti Guayas dengan 11 toko (Gambar~\ref{fig:state}). Penjualan hari Minggu 63,3\% lebih tinggi daripada hari Kamis (Gambar~\ref{fig:dow}), sehingga stok dan karyawan perlu ditambah menjelang akhir pekan.
 
 \begin{figure}[H]
 \centering
@@ -35,17 +39,19 @@ Provinsi Pichincha, tempat ibu kota Quito, memiliki 19 toko dan menyumbang 54,5\
 \end{minipage}
 \end{figure}
 
-Gambar~\ref{fig:heatmap} membandingkan penjualan setiap bulan dengan rata-rata provinsi tersebut pada tahun yang sama. Desember selalu menjadi bulan tersibuk di semua provinsi. Pastaza bernilai nol hingga akhir 2015 karena tokonya baru dibuka saat itu. Santa Elena, yang tokonya berada di kota pantai Salinas, ramai setiap Februari--Maret pada musim liburan pantai dan Karnaval.
+Gambar~\ref{fig:heatmap} membandingkan setiap bulan dengan rata-rata provinsi itu pada tahun yang sama, sehingga pertumbuhan jangka panjang tidak menutupi pola musiman. Desember menjadi bulan tersibuk di hampir semua provinsi setiap tahun. Beberapa provinsi memiliki pola sendiri: Santa Elena, yang tokonya berada di kota pantai Salinas, biasanya juga ramai pada Februari--Maret, sedangkan Manab\'i memuncak pada Mei 2016 setelah gempa. Perbedaan ini menjadi alasan hari libur dipisahkan menurut wilayah.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.88\linewidth]{fig_heatmap_state_week.png}
-\caption{Indeks penjualan bulanan per provinsi (1 = rata-rata provinsi pada tahun yang sama)}
+\includegraphics[width=0.72\linewidth]{fig_heatmap_state_month.png}
+\caption{Indeks penjualan bulanan per provinsi. Abu-abu berarti toko belum buka. Data 2017 hanya sampai Agustus, sehingga indeksnya cenderung lebih tinggi karena Desember belum ikut dihitung}
 \label{fig:heatmap}
 \end{figure}
 
 \subsection{Kategori Produk dan Promosi}
-Kategori terlaris adalah GROCERY I, diikuti BEVERAGES, PRODUCE, CLEANING, dan DAIRY (Gambar~\ref{fig:family}). Promosi terjadi pada 20,4\% data. Jika dibandingkan di dalam kategori yang sama, penjualan saat promosi rata-rata (median) 111,8\% lebih tinggi daripada saat tidak promosi. Kenaikan terbesar terlihat pada PRODUCE dan BEVERAGES (Gambar~\ref{fig:promo}). Karena efek promosi berbeda di setiap kategori, model yang mampu menangkap pola tidak linear lebih cocok digunakan.
+Kategori terlaris adalah GROCERY I, diikuti BEVERAGES dan PRODUCE (Gambar~\ref{fig:family}). Promosi terjadi pada 20,4\% baris, tetapi baru tercatat sejak April 2014 dan makin sering setiap tahun. Jika hari promosi dan hari biasa dibandingkan secara langsung, penjualan tampak naik 546\%. Angka ini menyesatkan, karena promosi lebih banyak diberikan pada kategori besar dan pada tahun-tahun ketika penjualan memang sudah tinggi.
+
+Perbandingan yang lebih adil dilakukan di dalam kategori, toko, dan tahun yang sama. Median kenaikannya hanya \textbf{18,9\%}. Di antara sepuluh kategori terlaris, kenaikan terbesar ada pada BEVERAGES (28\%) dan PRODUCE (27\%), sedangkan CLEANING dan PERSONAL CARE hanya 2--3\% (Gambar~\ref{fig:promo}). Angka ini tetap berupa hubungan, belum tentu sebab-akibat.
 
 \begin{figure}[H]
 \centering
@@ -58,75 +64,98 @@ Kategori terlaris adalah GROCERY I, diikuti BEVERAGES, PRODUCE, CLEANING, dan DA
 \begin{minipage}[t]{0.49\linewidth}
   \centering
   \includegraphics[width=\linewidth]{fig_promo_effect.png}
-  \caption{Penjualan dengan dan tanpa promosi}
+  \caption{Kenaikan penjualan saat promosi}
   \label{fig:promo}
 \end{minipage}
 \end{figure}
 
-\subsection{Sebaran Nilai Penjualan}
-Sebaran penjualan sangat timpang, dengan nilai kemencengan (\textit{skewness}) 6,33. Setelah diubah dengan $\ln(1+y)$, nilainya turun menjadi 0,41 sehingga sebarannya jauh lebih seimbang (Gambar~\ref{fig:target}). Inilah alasan model dilatih pada skala logaritma.
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.7\linewidth]{fig_target_dist.png}
-\caption{Sebaran penjualan sebelum dan sesudah transformasi logaritma}
-\label{fig:target}
-\end{figure}
-
 \section{Hasil Pemodelan}
-Tabel~\ref{tab:hasil} menunjukkan hasil keempat model pada data uji.
+Pada data validasi, Gradient-Boosted Trees memperoleh RMSLE terendah (0,4127), disusul Random Forest (0,4153) dan Linear Regression (0,4583), sehingga Gradient-Boosted Trees dipilih sebagai model utama. Tabel~\ref{tab:hasil} menunjukkan hasil pada data uji.
 
 \begin{table}[H]
 \centering
-\caption{Hasil model pada data uji (2--15 Agustus 2017)}
+\caption{Hasil pada data uji, 2--15 Agustus 2017 (nilai terbaik dicetak tebal)}
 \label{tab:hasil}
 \footnotesize
-\setlength{\tabcolsep}{3.5pt}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.1}
+\resizebox{\linewidth}{!}{%
 \begin{tabular}{|l|r|r|r|r|r|r|r|}
 \hline
-\textbf{Model} & \textbf{RMSLE} & \textbf{NWRMSLE} & \textbf{MAE} & \textbf{RMSE} & \textbf{WAPE} & $\mathbf{R^2}$ & \textbf{Waktu (dtk)} \\ \hline
-Pembanding sederhana & 0,5572 & 0,5467 & 95,54 & 322,65 & 20,8\% & 0,951 & 0 \\ \hline
-Linear Regression & 0,5728 & 0,5644 & 139,45 & 469,14 & 30,4\% & 0,948 & 12 \\ \hline
-Random Forest & 0,4586 & 0,4500 & 81,04 & 292,64 & 17,7\% & 0,967 & 90 \\ \hline
-\textbf{Gradient-Boosted Trees} & \textbf{0,4237} & \textbf{0,4171} & \textbf{77,17} & \textbf{260,03} & \textbf{16,8\%} & \textbf{0,972} & 190 \\ \hline
+\textbf{Model} & \textbf{RMSLE} & \textbf{NWRMSLE} & \textbf{MAE} & \textbf{RMSE} & \textbf{WAPE} & $\mathbf{R^2}$ & \textbf{Latih (dtk)} \\ \hline
+Pembanding: rata-rata 2 minggu & 0,5572 & 0,5467 & 95,54 & 322,65 & 20,8\% & 0,951 & -- \\ \hline
+Pembanding: hari sama 2 minggu lalu & 0,6208 & 0,6083 & 98,23 & 349,04 & 21,4\% & 0,939 & -- \\ \hline
+Pembanding: rata-rata hari sama & 0,5531 & 0,5414 & 78,00 & 278,15 & 17,0\% & 0,952 & -- \\ \hline
+Linear Regression & 0,5385 & 0,5282 & 96,76 & 369,84 & 21,1\% & 0,954 & 10 \\ \hline
+Random Forest & 0,4398 & 0,4318 & \textbf{75,60} & \textbf{266,87} & \textbf{16,5\%} & 0,969 & 130 \\ \hline
+Gradient-Boosted Trees & \textbf{0,4166} & \textbf{0,4095} & 75,86 & 377,54 & \textbf{16,5\%} & \textbf{0,973} & 205 \\ \hline
+\end{tabular}}
+\end{table}
+
+Hasil ini perlu dibaca dari dua sisi. \textbf{Secara relatif}, Gradient-Boosted Trees unggul jelas: RMSLE-nya 24,7\% lebih baik daripada pembanding terkuat, yaitu rata-rata hari yang sama. \textbf{Dalam satuan unit}, keunggulannya kecil (WAPE 16,5\% dibanding 17,0\%), dan RMSE-nya bahkan lebih buruk daripada Random Forest.
+
+Penyebab utamanya satu kategori, yaitu perlengkapan sekolah. Awal tahun ajaran bertepatan dengan promosi besar, dan model bereaksi berlebihan: pada 4 Agustus, toko 44 di Quito ditebak menjual 31.674 unit, padahal hanya 472. Sepuluh baris dengan kesalahan terbesar menyumbang 57\% dari total kesalahan kuadrat. Tanpa kategori ini, WAPE model menjadi 15,2\% dibanding 16,7\% untuk pembanding, sedangkan keunggulan RMSLE menjadi 11,2\%. Pada lima kategori terbesar, WAPE model 14,6\% dibanding 16,2\%.
+
+Linear Regression kalah dari kedua model pohon karena hanya memberi satu bobot promosi untuk semua kategori, padahal efeknya berbeda-beda. Nilai $R^2$ semua model tinggi karena perbedaan antara deret ramai dan deret sepi mudah ditebak, sehingga $R^2$ kurang berguna untuk membandingkan model.
+
+\subsection{Uji Ulang pada Beberapa Periode}\label{sec:ulang}
+Satu periode uji belum cukup, apalagi 2--15 Agustus memuat libur yang dipindahkan. Karena itu model dengan pengaturan yang sama dilatih ulang dan diuji pada empat periode lain (Tabel~\ref{tab:ulang}). Periode validasi tidak disertakan karena sudah dipakai untuk memilih pengaturan.
+
+\begin{table}[H]
+\centering
+\caption{Gradient-Boosted Trees (GBT) dan pembanding terkuat pada lima periode 14 hari}
+\label{tab:ulang}
+\footnotesize
+\renewcommand{\arraystretch}{1.1}
+\begin{tabular}{|l|r|r|r|r|}
+\hline
+& \multicolumn{2}{c|}{\textbf{RMSLE}} & \multicolumn{2}{c|}{\textbf{WAPE}} \\ \hline
+\textbf{Periode (2017)} & \textbf{GBT} & \textbf{Pembanding} & \textbf{GBT} & \textbf{Pembanding} \\ \hline
+24 Mei--6 Juni & \textbf{0,415} & 0,491 & \textbf{16,5\%} & 17,3\% \\ \hline
+7--20 Juni & \textbf{0,401} & 0,449 & 14,9\% & \textbf{14,3\%} \\ \hline
+21 Juni--4 Juli & \textbf{0,390} & 0,432 & \textbf{12,6\%} & 14,8\% \\ \hline
+5--18 Juli & \textbf{0,388} & 0,425 & 12,6\% & \textbf{12,1\%} \\ \hline
+2--15 Agustus & \textbf{0,417} & 0,553 & \textbf{16,5\%} & 17,0\% \\ \hline
+Rata-rata $\pm$ simpangan baku & $0{,}402 \pm 0{,}013$ & $0{,}470 \pm 0{,}053$ & $14{,}6 \pm 2{,}0\%$ & $15{,}1 \pm 2{,}1\%$ \\ \hline
 \end{tabular}
 \end{table}
 
-Gradient-Boosted Trees menjadi model terbaik dengan RMSLE 0,4237, atau 23,9\% lebih baik daripada model pembanding sederhana (0,5572), dengan WAPE 16,8\%. Random Forest berada di urutan kedua. Linear Regression justru lebih buruk daripada model pembanding, karena pengaruh promosi, hari, dan kategori saling berkaitan dan tidak bisa dijumlahkan secara lurus (linear). Waktu latih Gradient-Boosted Trees paling lama (190 detik), tetapi masih wajar untuk hampir 3 juta baris data.
+RMSLE Gradient-Boosted Trees lebih baik pada kelima periode dan lebih stabil. Rata-rata keunggulannya 14,4\%, sehingga angka 24,7\% pada data uji tergolong tinggi. Untuk WAPE, model hanya menang pada tiga dari lima periode.
 
 \section{Evaluasi Prediksi}
-\subsection{Total Penjualan Harian}
-Gambar~\ref{fig:avp} membandingkan total penjualan aktual dan hasil prediksi per hari. Prediksi mengikuti pola naik-turun dengan baik, dan total prediksi selama 14 hari hanya berselisih 2,7\% dari total aktual. Selisih terbesar terjadi pada 11--13 Agustus, yaitu akhir pekan panjang karena libur nasional \textit{Primer Grito de Independencia} dipindahkan ke 11 Agustus.
+\subsection{Total dan Kategori Terlaris}
+Prediksi mengikuti pola naik-turun harian, tetapi totalnya 4,5\% lebih tinggi daripada kenyataan (Gambar~\ref{fig:avp}). Kelebihan terbesar terjadi pada 11--13 Agustus, akhir pekan panjang karena libur \textit{Primer Grito de Independencia} dipindahkan ke 11 Agustus. Sekitar seperlimanya berasal dari perlengkapan sekolah.
+
+Jika dijumlahkan untuk seluruh toko, kesalahan harian tiga kategori terlaris adalah 3,8\% untuk GROCERY I, 6,0\% untuk BEVERAGES, dan 8,3\% untuk PRODUCE (Gambar~\ref{fig:item}). Pada tingkat ini prediksi dapat membantu merencanakan pesanan ke pemasok, tetapi tidak selalu tepat. Permintaan PRODUCE hampir selalu ditebak terlalu tinggi, dan pada 12 Agustus meleset 21\%.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.82\linewidth]{fig_actual_vs_pred.png}
-\caption{Total penjualan harian aktual dan prediksi}
-\label{fig:avp}
+\begin{minipage}[c]{0.49\linewidth}
+  \centering
+  \includegraphics[width=\linewidth]{fig_actual_vs_pred.png}
+  \caption{Total penjualan harian aktual dan prediksi}
+  \label{fig:avp}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.49\linewidth}
+  \centering
+  \includegraphics[width=\linewidth]{fig_item_forecast.png}
+  \caption{Prediksi dan penjualan aktual tiga kategori terlaris}
+  \label{fig:item}
+\end{minipage}
 \end{figure}
 
-\subsection{Prediksi per Kategori Produk}
-Gambar~\ref{fig:item} menunjukkan prediksi harian tiga kategori terlaris untuk seluruh toko. Kesalahannya kecil, yaitu 4,2\% untuk GROCERY I serta 5,7\% untuk BEVERAGES dan PRODUCE, sehingga hasilnya dapat dipakai untuk merencanakan pengadaan barang.
+\subsection{Kesalahan per Provinsi dan Kategori}
+WAPE per provinsi berkisar dari 12,8\% di Esmeraldas sampai 23,6\% di Loja (Gambar~\ref{fig:errstate}). Keduanya hanya memiliki satu toko, sehingga jumlah toko bukan penentu ketepatan. Per kategori (Gambar~\ref{fig:errfam}), kebutuhan sehari-hari seperti DAIRY, GROCERY I, dan BREAD/BAKERY hanya meleset 12--13\%. BOOKS, HOME APPLIANCES, dan BABY CARE meleset lebih dari 100\% karena jarang terjual, sedangkan perlengkapan sekolah meleset karena lonjakan musiman tadi. Untuk kelompok ini diperlukan stok cadangan dan penilaian manual.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.72\linewidth]{fig_item_forecast.png}
-\caption{Prediksi dan penjualan aktual tiga kategori terlaris}
-\label{fig:item}
-\end{figure}
-
-\subsection{Kesalahan per Provinsi dan per Kategori}
-Ketepatan prediksi tidak sama di setiap wilayah (Gambar~\ref{fig:errstate}). WAPE terendah ada di Bol\'ivar (sekitar 14\%) dan tertinggi di Santa Elena (sekitar 30\%), yang penjualannya sangat musiman. Per kategori (Gambar~\ref{fig:errfam}), produk kebutuhan sehari-hari seperti DAIRY, BREAD/BAKERY, PRODUCE, dan GROCERY I memiliki WAPE sekitar 13--15\%. Sebaliknya, kategori yang jarang terjual seperti BOOKS, HOME APPLIANCES, dan BABY CARE memiliki kesalahan di atas 100\% karena penjualannya kebanyakan nol dan hanya sesekali satu atau dua unit. Untuk wilayah dan kategori tersebut, stok cadangan perlu dibuat lebih besar.
-
-\begin{figure}[H]
-\centering
-\begin{minipage}[t]{0.49\linewidth}
+\begin{minipage}[c]{0.49\linewidth}
   \centering
   \includegraphics[width=\linewidth]{fig_error_by_state.png}
   \caption{WAPE per provinsi}
   \label{fig:errstate}
 \end{minipage}\hfill
-\begin{minipage}[t]{0.49\linewidth}
+\begin{minipage}[c]{0.49\linewidth}
   \centering
   \includegraphics[width=\linewidth]{fig_error_by_family.png}
   \caption{WAPE per kategori produk}
@@ -135,11 +164,32 @@ Ketepatan prediksi tidak sama di setiap wilayah (Gambar~\ref{fig:errstate}). WAP
 \end{figure}
 
 \subsection{Faktor Paling Berpengaruh}
-Gambar~\ref{fig:fi} menunjukkan tingkat kepentingan fitur pada Gradient-Boosted Trees. Fitur terpenting adalah penjualan 14 hari sebelumnya (0,656), diikuti rata-rata penjualan dua minggu (0,068), kategori produk (0,054), harga minyak (0,043), dan tanggal dalam bulan (0,035). Artinya, penjualan suatu toko dan kategori cenderung stabil, sedangkan kalender, hari gajian, dan promosi menggeser penjualan dari tingkat biasanya. Harga minyak perlu ditafsirkan dengan hati-hati, karena penurunannya pada 2014--2016 terjadi bersamaan dengan bertambahnya toko, sehingga fitur ini kemungkinan juga menggambarkan perubahan waktu.
+Menurut ukuran bawaan Spark, penjualan 14 hari lalu jauh mendominasi dengan nilai 0,76 (Gambar~\ref{fig:fi}). Ukuran ini cenderung memihak fitur yang memiliki banyak nilai berbeda. Karena itu dilakukan pemeriksaan kedua: satu fitur diacak pada data uji, lalu dihitung berapa RMSLE memburuk.
+
+Hasilnya, penjualan 14 hari lalu tetap terpenting (RMSLE naik 1,18), tetapi \textbf{jumlah produk promosi naik ke urutan kedua} (naik 0,92), disusul rata-rata jangka panjang (0,71) dan kategori produk (0,63). Sebaliknya, mengacak harga minyak tidak memperburuk prediksi sama sekali. Jadi harga minyak tampak cukup penting pada Gambar~\ref{fig:fi}, tetapi tidak membantu ketepatan ramalan 14 hari.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.52\linewidth]{fig_feature_importance.png}
-\caption{Lima belas fitur terpenting}
+\includegraphics[width=0.5\linewidth]{fig_feature_importance.png}
+\caption{Lima belas fitur terpenting menurut ukuran bawaan Spark}
 \label{fig:fi}
 \end{figure}
+
+\section{Kinerja Spark}\label{sec:spark}
+Apakah data ini benar-benar membutuhkan Spark? Untuk mengujinya, pekerjaan yang sama (membaca CSV, menggabungkan tabel, dan menghitung empat fitur masa lalu) dijalankan dengan pandas dan Spark, masing-masing dengan batas memori 4 GB. Data diperbesar dengan menggandakan toko hingga 30 juta baris.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\linewidth]{fig_spark_performance.png}
+\caption{Waktu pengolahan menurut ukuran data (kiri) dan jumlah \textit{core} (kanan)}
+\label{fig:spark}
+\end{figure}
+
+Untuk 3 juta baris, pandas justru lebih cepat (2,6 detik dibanding 7,4 detik), karena Spark memerlukan waktu untuk membagi dan mengatur pekerjaan. Namun pada 15 juta baris pandas melewati batas memori, sedangkan Spark menyelesaikan 30 juta baris dalam 24,0 detik (Gambar~\ref{fig:spark}). Data menjadi 10 kali lipat, tetapi waktu Spark hanya 3,2 kali lipat. Jadi untuk ukuran data saat ini Spark bukan satu-satunya pilihan. Manfaatnya muncul ketika data bertambah, misalnya jika penjualan dicatat per barang.
+
+Pemrosesan paralel juga terbukti bekerja: dengan 6 juta baris, waktu turun dari 16,5 detik (1 \textit{core}) menjadi 8,7 detik (4 \textit{core}). Rencana eksekusi Spark menunjukkan semua penggabungan berjalan sebagai \textit{broadcast join}, dan semua fitur penjualan masa lalu dihitung setelah satu kali pengelompokan data. Kode tidak bergantung pada mode lokal, tetapi belum diuji di klaster.
+
+\section{Pembahasan}
+Bagi perusahaan, hasil ini dapat dipakai untuk menyusun pesanan per kategori, menambah stok menjelang akhir pekan dan Desember, serta memusatkan promosi pada kategori yang paling responsif seperti BEVERAGES dan PRODUCE. Rata-rata hari yang sama tetap berguna sebagai pemeriksa: prediksi model yang jauh berbeda darinya, seperti pada perlengkapan sekolah, perlu ditinjau sebelum dipakai.
+
+Keterbatasannya adalah: (1) pengaturan model hanya dicoba pada tujuh kombinasi dan satu periode validasi; (2) prediksi dapat meleset jauh saat musim dan promosi besar terjadi bersamaan; (3) hasil berupa satu angka tanpa rentang ketidakpastian; dan (4) pengubahan kembali dari skala logaritma cenderung menghasilkan nilai tengah, bukan rata-rata, sehingga total dalam unit dapat bergeser.

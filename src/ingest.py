@@ -1,5 +1,6 @@
 """Tahap 1 - Ingest: membaca CSV mentah "Store Sales" dengan Spark dan memfilter periode analisis."""
 import os
+import time
 
 from pyspark.sql import functions as F, types as T
 
@@ -23,9 +24,11 @@ def load_raw(spark, cfg, stats: dict):
     train_all = spark.read.csv(os.path.join(d, "train.csv"), header=True,
                                schema=TRAIN_SCHEMA, dateFormat="yyyy-MM-dd")
     if cfg.count_full_raw:
+        t0 = time.time()
         r = train_all.agg(F.count("*").alias("n"), F.min("date").alias("lo"),
                           F.max("date").alias("hi")).first()
         stats["raw_rows"], stats["raw_start"], stats["raw_end"] = r["n"], str(r["lo"]), str(r["hi"])
+        stats["read_seconds"] = time.time() - t0
 
     # Ambil periode analisis + histori untuk fitur lag
     train = train_all.filter(F.col("date").between(F.lit(cfg.load_start), F.lit(cfg.end_date)))

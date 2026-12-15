@@ -1,0 +1,157 @@
+[
+  {
+    "model": "Pembanding: rata-rata 2 minggu",
+    "rmsle": 0.47560970672280933,
+    "nwrmsle": 0.4687728610033457,
+    "mae": 107.60292624722821,
+    "rmse": 371.4058201918806,
+    "wape": 0.22385436943860162,
+    "r2": 0.965109871181521,
+    "params": "-",
+    "raw_params": {},
+    "seconds": 0.0,
+    "baseline": true
+  },
+  {
+    "model": "Pembanding: hari sama 2 minggu lalu",
+    "rmsle": 0.5386250240026631,
+    "nwrmsle": 0.5287569857400227,
+    "mae": 76.68189694121779,
+    "rmse": 293.6823838721633,
+    "wape": 0.15952705270944542,
+    "r2": 0.9552519405178401,
+    "params": "-",
+    "raw_params": {},
+    "seconds": 0.0,
+    "baseline": true
+  },
+  {
+    "model": "Pembanding: rata-rata hari sama",
+    "rmsle": 0.4592781458204175,
+    "nwrmsle": 0.45083763478468364,
+    "mae": 69.7500800162939,
+    "rmse": 243.86743110181774,
+    "wape": 0.14510627847113666,
+    "r2": 0.9674648573752618,
+    "params": "-",
+    "raw_params": {},
+    "seconds": 0.0,
+    "baseline": true
+  },
+  {
+    "model": "Linear Regression",
+    "rmsle": 0.458307618490218,
+    "nwrmsle": 0.4503712733037561,
+    "mae": 86.61929619032092,
+    "rmse": 353.8182584752826,
+    "wape": 0.18020056336896542,
+    "r2": 0.9676022158914349,
+    "params": "-",
+    "raw_params": {},
+    "seconds": 14.220436096191406,
+    "baseline": false,
+    "chosen": true
+  },
+  {
+    "model": "Random Forest",
+    "rmsle": 0.42076792620113457,
+    "nwrmsle": 0.4132526995932763,
+    "mae": 76.00282303857183,
+    "rmse": 299.8488302859747,
+    "wape": 0.15811432476996767,
+    "r2": 0.9726922191532756,
+    "params": "pohon 50, kedalaman 10",
+    "raw_params": {
+      "numTrees": 50,
+      "maxDepth": 10
+    },
+    "seconds": 84.60748171806335,
+    "baseline": false
+  },
+  {
+    "model": "Random Forest",
+    "rmsle": 0.4153095920512307,
+    "nwrmsle": 0.4078976495698296,
+    "mae": 72.07089639074213,
+    "rmse": 274.15303226289893,
+    "wape": 0.14993444536402614,
+    "r2": 0.9733961140528671,
+    "params": "pohon 50, kedalaman 12",
+    "raw_params": {
+      "numTrees": 50,
+      "maxDepth": 12
+    },
+    "seconds": 128.73256611824036,
+    "baseline": false,
+    "chosen": true
+  },
+  {
+    "model": "Gradient-Boosted Trees",
+    "rmsle": 0.42461874198574834,
+    "nwrmsle": 0.4171979140180794,
+    "mae": 79.88288647014863,
+    "rmse": 298.2422171413375,
+    "wape": 0.1661863092702942,
+    "r2": 0.9721900971049087,
+    "params": "pohon 60, kedalaman 6, langkah 0.1",
+    "raw_params": {
+      "maxIter": 60,
+      "maxDepth": 6,
+      "stepSize": 0.1
+    },
+    "seconds": 88.79461765289307,
+    "baseline": false
+  },
+  {
+    "model": "Gradient-Boosted Trees",
+    "rmsle": 0.418080174920753,
+    "nwrmsle": 0.41060213423632297,
+    "mae": 75.37980684326416,
+    "rmse": 357.35337633994516,
+    "wape": 0.15681821784783623,
+    "r2": 0.9730399742926203,
+    "params": "pohon 60, kedalaman 8, langkah 0.1",
+    "raw_params": {
+      "maxIter": 60,
+      "maxDepth": 8,
+      "stepSize": 0.1
+    },
+    "seconds": 121.34318041801453,
+    "baseline": false
+  },
+  {
+    "model": "Gradient-Boosted Trees",
+    "rmsle": 0.41711193739383995,
+    "nwrmsle": 0.4097585363138152,
+    "mae": 76.22893340925566,
+    "rmse": 334.9972215885053,
+    "wape": 0.15858471898895632,
+    "r2": 0.9731647038694562,
+    "params": "pohon 100, kedalaman 8, langkah 0.05",
+    "raw_params": {
+      "maxIter": 100,
+      "maxDepth": 8,
+      "stepSize": 0.05
+    },
+    "seconds": 215.62224555015564,
+    "baseline": false
+  },
+  {
+    "model": "Gradient-Boosted Trees",
+    "rmsle": 0.4126613798987391,
+    "nwrmsle": 0.40525303962369336,
+    "mae": 73.1615603201805,
+    "rmse": 604.8773288386978,
+    "wape": 0.15220343464441888,
+    "r2": 0.9737343104985352,
+    "params": "pohon 60, kedalaman 10, langkah 0.1",
+    "raw_params": {
+      "maxIter": 60,
+      "maxDepth": 10,
+      "stepSize": 0.1
+    },
+    "seconds": 203.70595383644104,
+    "baseline": false,
+    "chosen": true
+  }
+]

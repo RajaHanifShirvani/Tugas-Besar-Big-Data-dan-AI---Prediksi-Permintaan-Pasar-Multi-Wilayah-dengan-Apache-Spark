@@ -1,0 +1,71 @@
+[
+  {
+    "model": "Pembanding: rata-rata 2 minggu",
+    "rmsle": 0.5571630983377452,
+    "nwrmsle": 0.5466899017475756,
+    "mae": 95.5386675881774,
+    "rmse": 322.64957060877214,
+    "wape": 0.2082604923904981,
+    "r2": 0.9509666629614417,
+    "train_seconds": 0.0,
+    "baseline": true
+  },
+  {
+    "model": "Pembanding: hari sama 2 minggu lalu",
+    "rmsle": 0.62076735865011,
+    "nwrmsle": 0.6082854533315547,
+    "mae": 98.22996972946122,
+    "rmse": 349.04245263393886,
+    "wape": 0.2141271422325431,
+    "r2": 0.9391326342456668,
+    "train_seconds": 0.0,
+    "baseline": true
+  },
+  {
+    "model": "Pembanding: rata-rata hari sama",
+    "rmsle": 0.5530532886705096,
+    "nwrmsle": 0.54144499823808,
+    "mae": 78.00365088469567,
+    "rmse": 278.1464175248663,
+    "wape": 0.17003668934894703,
+    "r2": 0.9516873655865031,
+    "train_seconds": 0.0,
+    "baseline": true
+  },
+  {
+    "model": "Linear Regression",
+    "rmsle": 0.538489407762197,
+    "nwrmsle": 0.5282156313676881,
+    "mae": 96.75601442798336,
+    "rmse": 369.8363119192669,
+    "wape": 0.21091413262505565,
+    "r2": 0.9541983534192557,
+    "train_seconds": 9.808050394058228,
+    "baseline": false,
+    "params": "-"
+  },
+  {
+    "model": "Random Forest",
+    "rmsle": 0.4397698352912742,
+    "nwrmsle": 0.4318448168072756,
+    "mae": 75.60094785653283,
+    "rmse": 266.8660088472849,
+    "wape": 0.16479914387814062,
+    "r2": 0.9694523620268961,
+    "train_seconds": 130.4194371700287,
+    "baseline": false,
+    "params": "pohon 50, kedalaman 12"
+  },
+  {
+    "model": "Gradient-Boosted Trees",
+    "rmsle": 0.4165655855465959,
+    "nwrmsle": 0.40949601663758267,
+    "mae": 75.86347223397256,
+    "rmse": 377.53729230756915,
+    "wape": 0.16537140909274234,
+    "r2": 0.9725909781439238,
+    "train_seconds": 205.2893660068512,
+    "baseline": false,
+    "params": "pohon 60, kedalaman 10, langkah 0.1"
+  }
+]

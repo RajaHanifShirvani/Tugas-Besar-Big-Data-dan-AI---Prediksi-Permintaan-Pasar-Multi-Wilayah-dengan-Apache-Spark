@@ -1,0 +1,45 @@
+{
+  "Semua kategori": {
+    "rows": 24948,
+    "model_rmsle": 0.4165655855465962,
+    "model_wape": 0.16537140909274142,
+    "baseline_rmsle": 0.5530532886705088,
+    "baseline_wape": 0.17003668934894603
+  },
+  "Tanpa SCHOOL AND OFFICE SUPPLIES": {
+    "rows": 24192,
+    "model_rmsle": 0.39311861121785674,
+    "model_wape": 0.152097659269483,
+    "baseline_rmsle": 0.44290570385307154,
+    "baseline_wape": 0.16667992495918665
+  },
+  "5 kategori terbesar": {
+    "rows": 3780,
+    "model_rmsle": 0.20666779265585108,
+    "model_wape": 0.14644834826184847,
+    "baseline_rmsle": 0.23120645078111024,
+    "baseline_wape": 0.1615464530162932
+  },
+  "Kategori ke-6 s.d. 15": {
+    "rows": 7560,
+    "model_rmsle": 0.277421271012674,
+    "model_wape": 0.16225217188697252,
+    "baseline_rmsle": 0.30022360831199335,
+    "baseline_wape": 0.17292983632371284
+  },
+  "18 kategori terkecil": {
+    "rows": 13608,
+    "model_rmsle": 0.5133335375719078,
+    "model_wape": 1.0742826862077606,
+    "baseline_rmsle": 0.7041550397191196,
+    "baseline_wape": 0.5340032936395963
+  },
+  "andil_10_baris_terburuk": 0.5749940439611521,
+  "baris_terburuk": {
+    "tanggal": "2017-08-04",
+    "toko": 44,
+    "kategori": "SCHOOL AND OFFICE SUPPLIES",
+    "aktual": 472.0,
+    "prediksi": 31674.070165430345
+  }
+}

@@ -1,0 +1,6 @@
+\chapter*{Abstrak}
+
+Peritel harus menentukan stok setiap hari untuk setiap toko dan kategori produk, padahal permintaan dipengaruhi hari, promosi, hari libur, dan wilayah. Tugas besar ini membangun sistem prediksi penjualan 14 hari ke depan untuk 54 toko dan 33 kategori produk Corporaci\'on Favorita di Ekuador. Sebanyak 3.000.888 baris data dari lima tabel dibersihkan, digabung, dan diubah menjadi 27 fitur menggunakan Apache Spark. Semua fitur masa lalu hanya memakai data paling lambat 14 hari sebelumnya agar tidak terjadi kebocoran data. Linear Regression, Random Forest, dan Gradient-Boosted Trees dari Spark MLlib dibandingkan dengan tiga pembanding sederhana. Pengaturan model dipilih pada data validasi, lalu diuji satu kali pada 2--15 Agustus 2017. Gradient-Boosted Trees mencapai RMSLE 0,4166, yaitu 24,7\% lebih baik daripada pembanding terkuat, dan unggul pada kelima periode uji ulang. Dalam satuan unit keunggulannya kecil (WAPE 16,5\% dibanding 17,0\%), terutama karena kesalahan besar pada perlengkapan sekolah. Percobaan ukuran data menunjukkan pandas lebih cepat untuk 3 juta baris, tetapi melewati batas memori 4 GB pada 15 juta baris, sedangkan Spark tetap menyelesaikan 30 juta baris.
+
+\vspace{0.4cm}
+\noindent\textbf{Kata kunci:} prediksi permintaan, Big Data, Apache Spark, Gradient-Boosted Trees, ritel.

@@ -2,7 +2,7 @@ data/raw/*
 !data/raw/.gitkeep
 data/processed/
 data/sample/
-outputs/
+outputs/best_model/
 __pycache__/
 report/*.aux
 report/*.log

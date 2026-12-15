@@ -1,15 +1,40 @@
-\chapter*{Lampiran: Cara Menjalankan Program}
+\chapter*{Lampiran}
 
-Kode program tersedia di \Repo.
+\sloppy
+\section*{A. Tautan}
+Notebook proyek:\\
+\Repo
 
-\begin{enumerate}
-  \item Pasang Python 3.9--3.12 dan Java (JDK 17 atau lebih baru).
-  \item Unduh dataset dari \url{https://www.kaggle.com/competitions/store-sales-time-series-forecasting/data}, lalu salin \texttt{train.csv}, \texttt{stores.csv}, \texttt{oil.csv}, \texttt{holidays\_events.csv}, dan \texttt{transactions.csv} ke folder \texttt{data/raw/}.
-  \item Buat lingkungan Python di folder tanpa spasi, lalu pasang pustaka yang dibutuhkan:\\
-  \texttt{python -m venv D:\textbackslash venvs\textbackslash favorita}\\
-  \texttt{D:\textbackslash venvs\textbackslash favorita\textbackslash Scripts\textbackslash python -m pip install -r requirements.txt}
-  \item Buka folder proyek di Antigravity atau VS Code, buka \texttt{notebook\_pipeline.ipynb}, pilih kernel \texttt{Python (favorita-spark)}, lalu klik \textit{Run All}. Seluruh proses membutuhkan sekitar 10 menit.
-  \item Sebagai alternatif tanpa notebook, jalankan:\\
-  \texttt{D:\textbackslash venvs\textbackslash favorita\textbackslash Scripts\textbackslash python run\_pipeline.py --data-dir data/raw}
-  \item Grafik tersimpan di \texttt{report/figures/} dan angka hasil di \texttt{outputs/metrics.json}.
-\end{enumerate}
+Dataset:\\
+\url{https://www.kaggle.com/competitions/store-sales-time-series-forecasting/data}
+
+\section*{B. Hasil Percobaan Pengaturan pada Data Validasi}
+Setiap kombinasi dilatih dengan data sampai 18 Juli 2017 dan dinilai pada 19 Juli--1 Agustus 2017. Pengaturan yang dipilih dicetak tebal, dan kolom terakhir adalah waktu pelatihan.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.1}
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|r|r|r|}
+\hline
+\textbf{Model} & \textbf{Pengaturan} & \textbf{RMSLE} & \textbf{WAPE} & \textbf{Detik} \\ \hline
+Pembanding: rata-rata 2 minggu & -- & 0,4756 & 22,4\% & -- \\ \hline
+Pembanding: hari sama 2 minggu lalu & -- & 0,5386 & 16,0\% & -- \\ \hline
+Pembanding: rata-rata hari sama & -- & 0,4593 & 14,5\% & -- \\ \hline
+\textbf{Linear Regression} & regularisasi 0,01 & \textbf{0,4583} & 18,0\% & 14 \\ \hline
+Random Forest & 50 pohon, kedalaman 10 & 0,4208 & 15,8\% & 85 \\ \hline
+\textbf{Random Forest} & \textbf{50 pohon, kedalaman 12} & \textbf{0,4153} & 15,0\% & 129 \\ \hline
+Gradient-Boosted Trees & 60 pohon, kedalaman 6, langkah 0,1 & 0,4246 & 16,6\% & 89 \\ \hline
+Gradient-Boosted Trees & 60 pohon, kedalaman 8, langkah 0,1 & 0,4181 & 15,7\% & 121 \\ \hline
+Gradient-Boosted Trees & 100 pohon, kedalaman 8, langkah 0,05 & 0,4171 & 15,9\% & 216 \\ \hline
+\textbf{Gradient-Boosted Trees} & \textbf{60 pohon, kedalaman 10, langkah 0,1} & \textbf{0,4127} & 15,2\% & 204 \\ \hline
+\end{tabularx}
+\end{table}
+
+\section*{C. Sebaran Penjualan}
+Kemencengan 7,36 dan 0,41 dihitung dari seluruh baris. Histogram berikut digambar dari sampel acak sekitar 200 ribu baris; sumbu kiri dipotong pada persentil ke-99.
+
+\begin{center}
+\includegraphics[width=0.75\linewidth]{fig_target_dist.png}
+\end{center}

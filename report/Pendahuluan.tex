@@ -1,36 +1,43 @@
 \chapter{Pendahuluan}
 
 \section{Latar Belakang}
-Peritel bahan pangan harus memutuskan jumlah stok setiap hari untuk setiap toko dan setiap kelompok produk. Stok yang terlalu sedikit membuat rak kosong, sedangkan stok yang berlebih menimbulkan biaya penyimpanan dan pemborosan, terutama untuk produk yang mudah rusak. Karena itu perusahaan membutuhkan perkiraan permintaan yang akurat.
+Peritel bahan pangan harus memutuskan jumlah stok setiap hari untuk setiap toko dan setiap kelompok produk. Stok yang terlalu sedikit membuat rak kosong, sedangkan stok yang berlebih menimbulkan biaya dan pemborosan, terutama untuk produk yang mudah rusak. Permintaan dipengaruhi banyak hal sekaligus: hari dalam minggu, tanggal gajian, promosi, serta hari libur yang dapat berlaku nasional, di satu provinsi, atau di satu kota.
 
-Pada tugas besar ini dipilih studi kasus 2, yaitu prediksi permintaan pasar. Data yang digunakan adalah data penjualan jaringan supermarket Corporaci\'on Favorita di Ekuador \citep{kaggle2021storesales}. Data ini berjumlah lebih dari tiga juta baris yang tersebar di lima tabel, sehingga diolah menggunakan Apache Spark sebagai alat Big Data \citep{zaharia2016spark}. Model prediksi dibangun dengan Spark MLlib \citep{meng2016mllib}.
+Tugas besar ini memilih studi kasus 2, yaitu prediksi permintaan pasar, dengan data jaringan supermarket Corporaci\'on Favorita di Ekuador \citep{kaggle2021storesales}. Data berjumlah lebih dari tiga juta baris dan tersebar di lima tabel. Pengolahannya memakai Apache Spark, yang membagi data menjadi bagian-bagian kecil dan memprosesnya secara paralel \citep{zaharia2016spark}, sedangkan model dibangun dengan Spark MLlib \citep{meng2016mllib}. Kapan Spark benar-benar dibutuhkan dibandingkan pandas diuji langsung pada Subbab~\ref{sec:spark}.
 
-\section{Tujuan}
+\section{Rumusan Masalah dan Tujuan}
+Tugas ini bertujuan menjawab tiga pertanyaan berikut:
 \begin{enumerate}[noitemsep]
-  \item Mengolah seluruh data penjualan (pembersihan, penggabungan tabel, dan transformasi) menggunakan Apache Spark.
-  \item Membangun model untuk memprediksi penjualan harian setiap toko dan setiap kategori produk untuk 14 hari ke depan.
-  \item Membandingkan beberapa model, lalu menampilkan dan menafsirkan hasilnya dalam bentuk grafik.
+  \item Bagaimana mengolah dan menggabungkan jutaan baris data penjualan dari berbagai wilayah menggunakan alat Big Data?
+  \item Bagaimana memprediksi penjualan harian setiap toko dan kategori produk untuk 14 hari ke depan tanpa kebocoran data?
+  \item Model mana yang paling akurat, faktor apa yang paling memengaruhi permintaan, dan apa artinya bagi perencanaan stok?
 \end{enumerate}
 
+\section{Batasan Masalah}
+Prediksi dibuat untuk tingkat toko $\times$ kategori produk $\times$ hari, bukan untuk setiap barang. Jadwal promosi dan hari libur dianggap sudah diketahui sebelum peramalan dibuat. Spark dijalankan dalam mode lokal pada satu laptop, dengan model yang tersedia di Spark MLlib.
+
 \section{Dataset}
-Dataset \textit{Store Sales -- Time Series Forecasting} diunduh dari Kaggle. Data mencakup 54 toko di 22 kota dan 16 provinsi, 33 kategori produk, dengan periode 1 Januari 2013 sampai 15 Agustus 2017. Tabel~\ref{tab:dataset} menjelaskan isi setiap berkas.
+Dataset \textit{Store Sales -- Time Series Forecasting} mencakup 54 toko di 22 kota dan 16 provinsi serta 33 kategori produk, dari 1 Januari 2013 sampai 15 Agustus 2017. Setiap pasangan toko dan kategori membentuk satu deret penjualan, sehingga terdapat $54 \times 33 = 1.782$ deret yang masing-masing berisi 1.684 hari. Tabel utama \texttt{train.csv} mencatat tanggal, nomor toko, kategori produk (\texttt{family}), jumlah terjual (\texttt{sales}), dan jumlah produk yang sedang dipromosikan (\texttt{onpromotion}). Tabel~\ref{tab:dataset} merangkum semua berkas.
 
 \begin{table}[H]
 \centering
 \caption{Berkas dalam dataset}
 \label{tab:dataset}
 \footnotesize
-\renewcommand{\arraystretch}{1.2}
+\renewcommand{\arraystretch}{1.15}
 \begin{tabularx}{\linewidth}{|l|r|X|}
 \hline
 \textbf{Berkas} & \textbf{Baris} & \textbf{Isi} \\ \hline
-\texttt{train.csv} & 3.000.888 & penjualan harian per toko dan per kategori produk, beserta jumlah produk yang sedang dipromosikan \\ \hline
+\texttt{train.csv} & 3.000.888 & penjualan harian per toko dan kategori, beserta jumlah produk promosi \\ \hline
 \texttt{stores.csv} & 54 & kota, provinsi, tipe, dan klaster setiap toko \\ \hline
 \texttt{oil.csv} & 1.218 & harga minyak harian (Ekuador adalah negara pengekspor minyak) \\ \hline
-\texttt{holidays\_events.csv} & 350 & hari libur nasional, provinsi, dan kota, serta peristiwa khusus \\ \hline
-\texttt{transactions.csv} & 83.488 & jumlah transaksi (struk) per toko per hari \\ \hline
+\texttt{holidays\_events.csv} & 350 & hari libur nasional, provinsi, kota, dan peristiwa khusus \\ \hline
+\texttt{transactions.csv} & 83.488 & jumlah struk belanja per toko per hari \\ \hline
 \end{tabularx}
 \end{table}
 
 \section{Alat yang Digunakan}
-Program ditulis dalam Python 3.10 dan dijalankan di laptop Windows dengan RAM 12 GB. Pengolahan data dan pelatihan model menggunakan Apache Spark 3.5.3 (PySpark dan Spark MLlib), sedangkan grafik dibuat dengan Matplotlib. Seluruh langkah disusun dalam berkas Jupyter Notebook \texttt{notebook\_pipeline.ipynb} sehingga setiap tahap dapat dijalankan dan dilihat hasilnya satu per satu.
+Program ditulis dalam Python 3.10 di laptop Windows dengan RAM 12 GB. Spark 3.5.3 memakai 4 \textit{core}, memori 4 GB, dan 16 partisi. Jumlah \textit{core} dibatasi karena pada percobaan dengan 16 \textit{core}, pelatihan Random Forest kehabisan memori. Angka hasil dan waktu berasal dari satu kali eksekusi \texttt{notebook\_pipeline.ipynb}; percobaan tambahan (kelompok kategori, uji ulang, dan kinerja Spark) ada di notebook \texttt{05}.
+
+\section{Penelitian Terkait}
+Permintaan ritel banyak dipengaruhi promosi dan faktor luar, dan data dari banyak produk sering lebih baik dipelajari bersama daripada satu per satu \citep{fildes2022retail}. Tinjauan terhadap enam kompetisi peramalan di Kaggle menunjukkan bahwa satu model yang belajar dari semua deret sekaligus cenderung mengungguli model terpisah per deret, dan bahwa pohon keputusan dengan \textit{gradient boosting} termasuk metode yang kuat \citep{bojer2021kaggle}. Pada kompetisi M5 yang meramal 42.840 deret penjualan Walmart \citep{makridakis2022m5}, metode pemenangnya juga memakai \textit{gradient boosting} \citep{in2022simple}. Temuan tersebut menjadi dasar tugas ini memakai satu model untuk semua toko dan kategori, dengan Gradient-Boosted Trees sebagai salah satu calonnya.

@@ -48,25 +48,26 @@ Selama berjalan, log menampilkan tahap-tahap berikut:
 
 ```
 [pipeline] memproses 2012-11-20 s.d. 2017-08-15     <- ingest + filter periode (+42 hari histori)
-[pipeline] preprocessing selesai dalam ... detik    <- cleaning, join 5 tabel, fitur
-[train] train=... test=...                          <- split berbasis waktu
-[train] Linear Regression: {...}                    <- metrik tiap model
-[train] Random Forest: {...}
-[train] Gradient-Boosted Trees: {...}
+[pipeline] preprocessing selesai dalam ... detik    <- cleaning, join 5 tabel, fitur, simpan Parquet
+[tune] Random Forest (pohon 50, kedalaman 10): ...  <- mencoba pengaturan pada data validasi (terlama)
+[train] train=... test=...                          <- latih ulang dengan pengaturan terpilih
+[train] Gradient-Boosted Trees: RMSLE ... WAPE ...  <- hasil pada data uji
+[train] model terbaik disimpan ke outputs/best_model
 [report] nilai hasil ditulis ke report\results_values.tex
 [pipeline] selesai dalam ... menit
 ```
 
-Peringatan `WARN ... winutils.exe` dan `PERINGATAN: Windows tanpa HADOOP_HOME` **normal**. Pipeline otomatis
-menyimpan data di memori/disk Spark alih-alih file Parquet.
+Peringatan `WARN ... winutils.exe` **normal**; proyek ini memakai pengganti buatan sendiri (`tools/winfs`)
+sehingga Parquet dan model tetap tersimpan.
 
 ### Variasi perintah
 
 | Tujuan | Perintah tambahan |
 |---|---|
-| Periode lebih pendek / lebih cepat (default = seluruh data 2013–2017, ±9 menit) | `--start 2016-01-01` |
+| Periode lebih pendek / lebih cepat (default = seluruh data 2013–2017, ±22 menit) | `--start 2016-01-01` |
 | Laptop terasa berat / RAM kecil | `--sample 0.5` (pakai 50% data latih) |
 | Model lebih kecil & cepat (untuk demo) | `--fast` |
+| Lewati pencarian pengaturan model (±8 menit) | `--no-tune` |
 | Memori Spark lebih besar (RAM ≥ 16 GB) | `--driver-memory 8g --cores 8` |
 | Uji cepat tanpa dataset asli (±5 menit) | lihat langkah 6 |
 
@@ -99,10 +100,10 @@ tahap (skema data, statistik cleaning, contoh fitur, 13 grafik, tabel metrik) la
 4. Buka `notebook_pipeline.ipynb` → klik **Select Kernel** (kanan atas) → *Jupyter Kernel…* →
    **Python (favorita-spark)**. Jika tidak muncul: *Python Environments…* → *Enter interpreter path* →
    `D:\venvs\favorita\Scripts\python.exe`.
-5. Klik **Run All**. Total ±10 menit; sel pelatihan model (bagian 7) paling lama (±7 menit).
+5. Klik **Run All**. Total ±22 menit; mencoba pengaturan model pada data validasi paling lama (±15 menit).
 
-Parameter (periode, `FAST`, `SAMPLE`, memori) bisa diubah di sel **1. Konfigurasi**. Untuk demo cepat saat
-presentasi, ubah `START = "2016-01-01"` dan `FAST = True` (±3 menit).
+**Untuk demo video**, jalankan `01`, `02`, lalu `04` (total ±1 menit). Notebook `04` membaca hasil yang sudah
+tersimpan, jadi model tidak perlu dilatih ulang. Percobaan Spark vs pandas ada di notebook `05`.
 
 > Jangan memilih kernel Python lain (mis. Python 3.10 bawaan): PySpark tidak terpasang di sana, dan
 > kernel yang terpasang di folder berspasi akan gagal menjalankan Spark. Sel pertama notebook mengecek hal ini.
@@ -137,6 +138,7 @@ Hasil uji cepat **bukan** hasil penelitian. Jangan dipakai di laporan; jalankan 
 | `'AKHIR' is not recognized as an internal or external command` | virtualenv berada di path berspasi → buat ulang di `D:\venvs\favorita` (langkah 2) |
 | `Java gateway process exited` / `java not found` | Java belum terinstal atau belum ada di PATH → instal JDK, buka ulang PowerShell |
 | `Unable to establish loopback connection` | sudah ditangani otomatis oleh `src/spark_session.py`; jika masih muncul, set `SPARK_SHORT_TMP=C:\tmp` |
+| Spark tiba-tiba sangat lambat | colokkan charger dan tutup aplikasi berat. Mode hemat daya Windows sudah dimatikan otomatis untuk Spark |
 | `OutOfMemoryError` / laptop sangat lambat | tutup aplikasi lain, kurangi core (`--cores 2`), pakai `--sample 0.5` atau `--fast`, atau perpendek periode `--start 2017-01-01` |
 | `FileNotFoundException ... train.csv` | file dataset belum ada di `data\raw\` (langkah 3) |
 | `Could not open requirements file` | PowerShell tidak berada di folder proyek → jalankan `cd` ke `favorita-demand-forecasting` dulu |

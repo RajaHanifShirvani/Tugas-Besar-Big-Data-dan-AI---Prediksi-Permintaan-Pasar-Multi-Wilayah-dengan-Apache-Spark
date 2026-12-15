@@ -23,7 +23,7 @@ def _num(v, d=0):
 def write_values(stats, results, cfg):
     by = {r["model"]: r for r in results}
     best = by[stats["best_model"]]
-    base = by["Baseline (Rolling Mean)"]
+    base = by[stats["strong_baseline"]]
     v = {
         "RawRows": _num(stats.get("raw_rows")),
         "LoadedRows": _num(stats.get("loaded_rows")),
@@ -53,7 +53,15 @@ def write_values(stats, results, cfg):
         "BestMae": _num(best["mae"], 2), "BestWape": _num(100 * best["wape"], 1),
         "BestRsq": _num(best["r2"], 3),
         "BaseRmsle": _num(base["rmsle"], 4),
+        "StrongBase": _tex(stats["strong_baseline"]),
+        "BaseWape": _num(100 * base["wape"], 1),
         "Improve": _num(100 * (1 - best["rmsle"] / base["rmsle"]), 1),
+        "ZeroStructural": _num(stats.get("zero_structural_rows")),
+        "ZeroDemand": _num(stats.get("zero_demand_rows")),
+        "NoHistory": _num(stats.get("no_history_rows")),
+        "ExcludedRows": _num(stats.get("excluded_rows")),
+        "ReadSeconds": _num(stats.get("read_seconds")), "PrepSeconds": _num(stats.get("prep_seconds")),
+        "TotalMinutes": _num((stats.get("total_seconds") or 0) / 60, 1),
         "DailyTotalErr": _num(stats.get("daily_total_error"), 1),
         "BestStateErr": _tex(stats.get("best_state_err")),
         "WorstStateErr": _tex(stats.get("worst_state_err")),

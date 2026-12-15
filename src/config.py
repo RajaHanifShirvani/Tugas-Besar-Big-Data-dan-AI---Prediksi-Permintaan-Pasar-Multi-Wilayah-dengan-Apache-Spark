@@ -14,15 +14,16 @@ class Config:
     report_dir: str = "report"            # tempat results_values.tex ditulis
 
     # Rentang analisis. Default = seluruh data 2013-01-01 s.d. 2017-08-15 (~3 juta baris,
-    # ±9 menit di laptop 12 GB RAM). Pakai mis. --start 2016-01-01 untuk run lebih cepat.
+    # di laptop 12 GB RAM). Pakai mis. --start 2016-01-01 untuk run lebih cepat.
     start_date: str = "2013-01-01"
     end_date: str = "2017-08-15"
-    history_days: int = 42                # histori tambahan untuk fitur lag
-    test_days: int = 14                   # horizon peramalan / data uji
+    history_days: int = 42                # histori tambahan untuk fitur lag (bila tersedia)
+    test_days: int = 14                   # horizon peramalan = panjang data uji & validasi
 
     # Pelatihan
     train_sample_fraction: float = 1.0    # turunkan (mis. 0.5) bila RAM terbatas
-    fast: bool = False                    # mode cepat: model lebih kecil
+    fast: bool = False                    # mode cepat: model lebih kecil, tanpa pencarian pengaturan
+    tune: bool = True                     # pilih pengaturan model pada data validasi
     seed: int = 42
     count_full_raw: bool = True           # hitung total baris train.csv mentah
 
@@ -38,6 +39,12 @@ class Config:
     @property
     def load_start(self) -> str:
         d = date.fromisoformat(self.start_date) - timedelta(days=self.history_days)
+        return d.isoformat()
+
+    @property
+    def val_start(self) -> str:
+        """Awal data validasi: `test_days` hari tepat sebelum data uji."""
+        d = date.fromisoformat(self.test_start) - timedelta(days=self.test_days)
         return d.isoformat()
 
     @property

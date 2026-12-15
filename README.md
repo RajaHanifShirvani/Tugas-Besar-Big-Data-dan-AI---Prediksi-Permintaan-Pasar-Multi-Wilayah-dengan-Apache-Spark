@@ -4,8 +4,8 @@ Tugas Besar **Artificial Intelligence dan Big Data** — Studi Kasus 2: *Prediks
 
 | Anggota | NIM |
 |---|---|
-| Anisa | `[isi]` |
-| `[Nama Rekan]` | `[isi]` |
+| Daniandra Prayudisty Ilham | 103012300052 |
+| Raja Hanif Shirvani | 103012300315 |
 
 Proyek ini memprediksi penjualan harian **per toko, per kategori produk** untuk 14 hari ke depan menggunakan
 dataset [Store Sales – Time Series Forecasting](https://www.kaggle.com/competitions/store-sales-time-series-forecasting)
@@ -14,14 +14,29 @@ dari jaringan supermarket Corporación Favorita, Ekuador: ±3 juta baris transak
 jumlah transaksi). Seluruh pemrosesan data dan pelatihan model dijalankan dengan
 **Apache Spark (PySpark + Spark MLlib)**.
 
+## Hasil utama
+
+Diuji sekali pada 2-15 Agustus 2017. Pengaturan model dipilih pada data validasi (19 Juli - 1 Agustus).
+
+| Model | RMSLE | WAPE |
+|---|---|---|
+| Pembanding terkuat (rata-rata hari yang sama, 14/21/28 hari lalu) | 0,5531 | 17,0% |
+| Linear Regression | 0,5385 | 21,1% |
+| Random Forest | 0,4398 | 16,5% |
+| **Gradient-Boosted Trees** | **0,4166** | **16,5%** |
+
+RMSLE 24,7% lebih baik daripada pembanding terkuat dan unggul pada 5 dari 5 periode uji ulang. Dalam satuan
+unit keunggulannya kecil, terutama karena kesalahan besar pada perlengkapan sekolah saat awal tahun ajaran.
+
 ## Ringkasan pipeline
 
 ```
 CSV Kaggle ──► Ingest (Spark, skema eksplisit, hitung seluruh baris, filter periode)
-          ──► Preprocessing (cleaning, broadcast join 5 tabel, fill harga minyak, libur per wilayah,
-                             fitur transaksi toko t-14, log1p)
-          ──► Fitur (kalender, lag 14/21/28 & rolling mean via window function, anti-leakage)
-          ──► Model Spark MLlib (Baseline, Linear Regression, Random Forest, Gradient-Boosted Trees)
+          ──► Preprocessing (cleaning, broadcast join 5 tabel, libur per wilayah, harga minyak &
+                             transaksi toko 14 hari sebelumnya, log1p)
+          ──► Fitur (kalender, lag 14/21/28 & rata-rata bergerak via window function) ──► Parquet
+          ──► Model Spark MLlib (3 pembanding, Linear Regression, Random Forest, Gradient-Boosted Trees;
+                                  pengaturan dipilih pada data validasi)
           ──► Visualisasi Matplotlib + angka otomatis untuk laporan LaTeX
 ```
 
@@ -29,7 +44,9 @@ CSV Kaggle ──► Ingest (Spark, skema eksplisit, hitung seluruh baris, filte
 
 ```
 ├── run_pipeline.py          # titik masuk: menjalankan seluruh tahap
-├── notebook_pipeline.ipynb  # versi notebook langkah demi langkah (untuk demo/presentasi)
+├── notebook_pipeline.ipynb  # seluruh tahap dalam satu notebook; sumber semua angka laporan
+├── 01_ ... 04_*.ipynb       # tahap yang sama, dipecah per notebook
+├── 05_uji_ulang_dan_kinerja_spark.ipynb  # uji ulang 5 periode, Spark vs pandas, uji core
 ├── run_windows.ps1          # setup + jalan dalam satu perintah (Windows)
 ├── TUTORIAL_MENJALANKAN.md  # panduan menjalankan langkah demi langkah
 ├── src/
@@ -44,6 +61,8 @@ CSV Kaggle ──► Ingest (Spark, skema eksplisit, hitung seluruh baris, filte
 ├── .github/workflows/pipeline.yml   # GitHub Actions: jalankan pipeline penuh (manual)
 ├── .github/workflows/test.yml       # GitHub Actions: uji cepat otomatis setiap push
 ├── scripts/download_data.sh         # unduh dataset via Kaggle API
+├── scripts/experiments.py           # percobaan tambahan untuk notebook 05
+├── tools/winfs/                     # pengganti winutils.exe (dikompilasi otomatis di Windows)
 ├── tests/make_sample_data.py        # data sintetis kecil untuk uji cepat
 └── report/                          # laporan LaTeX (main.tex, results_values.tex, figures/)
 ```
@@ -81,9 +100,11 @@ python run_pipeline.py --data-dir data/raw
    D:\venvs\favorita\Scripts\python -m pip install -r requirements.txt
    D:\venvs\favorita\Scripts\python run_pipeline.py --data-dir data/raw
    ```
-2. **Tanpa `winutils.exe` (HADOOP_HOME)** Spark tidak bisa menulis Parquet/model di Windows. Pipeline mendeteksi ini
-   otomatis dan menyimpan data fitur sebagai *checkpoint* lokal Spark (memori + disk), jadi tetap jalan; hanya
-   `data/processed/features.parquet`, `outputs/best_model/` dan opsi `--reuse-processed` yang tidak tersedia.
+2. **`winutils.exe` tidak diperlukan.** Biasanya Spark di Windows memerlukannya untuk menulis berkas. Proyek ini
+   mengompilasi kelas kecil `tools/winfs/NoPermLocalFileSystem.java` secara otomatis (perlu JDK, bukan hanya JRE),
+   sehingga Parquet dan model tetap tersimpan. Tanpa `javac`, data fitur disimpan sebagai *checkpoint* lokal Spark.
+   Windows 11 juga dapat menaruh proses latar belakang dalam mode hemat daya sehingga Spark jauh lebih lambat;
+   `src/spark_session.py` mematikannya untuk proses Spark. Tetap colokkan charger saat menjalankan.
    Masalah *loopback connection* JDK ≥ 16 juga ditangani otomatis (`src/spark_session.py`).
 
 ### GitHub Actions
@@ -99,14 +120,15 @@ Workflow `test.yml` berjalan otomatis setiap *push* dan menguji pipeline dengan 
 
 | Argumen | Default | Keterangan |
 |---|---|---|
-| `--start`, `--end` | `2013-01-01`, `2017-08-15` | periode analisis; default = seluruh data (±3 jt baris, ±9 menit); `--start 2016-01-01` lebih cepat |
+| `--start`, `--end` | `2013-01-01`, `2017-08-15` | periode analisis; default = seluruh data (±3 jt baris, ±22 menit termasuk pencarian pengaturan model) |
 | `--test-days` | `14` | horizon peramalan / panjang data uji |
 | `--sample` | `1.0` | fraksi data latih; turunkan bila RAM terbatas |
-| `--fast` | off | model lebih kecil (uji cepat) |
+| `--fast` | off | model lebih kecil, tanpa pencarian pengaturan (uji cepat) |
+| `--no-tune` | off | pakai pengaturan bawaan, lewati pencarian pada data validasi |
 | `--driver-memory` | `4g` | memori driver Spark |
 | `--cores` | `4` | jumlah core Spark; naikkan bersama `--driver-memory` (±1 GB per core untuk model pohon) |
 | `--skip-full-count` | off | lewati penghitungan seluruh baris mentah |
-| `--reuse-processed` | off | pakai Parquet hasil run sebelumnya (hanya ulang model & grafik; tidak di Windows tanpa winutils) |
+| `--reuse-processed` | off | pakai Parquet hasil run sebelumnya (hanya ulang model & grafik) |
 
 ### Uji cepat tanpa dataset asli
 ```bash
@@ -120,28 +142,30 @@ Data sintetis **hanya** untuk memastikan kode berjalan. Jangan gunakan hasilnya 
 | Lokasi | Isi |
 |---|---|
 | `outputs/metrics.json` | RMSLE, NWRMSLE, MAE, RMSE, WAPE, R², waktu latih tiap model |
-| `outputs/feature_importance.json` | kepentingan fitur |
+| `outputs/validation.json` | hasil semua pengaturan model pada data validasi |
+| `outputs/feature_importance.json`, `permutation_importance.json` | kepentingan fitur (bawaan Spark dan permutasi) |
+| `outputs/backtest.json`, `segments.json`, `spark_*.json`, `spark_plan.txt` | hasil percobaan tambahan |
 | `outputs/stats.json` | statistik data (jumlah baris, toko, provinsi, dll.) |
 | `outputs/forecast_top_items.csv` | prediksi vs aktual harian 3 kategori produk terlaris (data uji) |
-| `outputs/best_model/` | model Spark ML terbaik (`PipelineModel.load`; tidak di Windows tanpa winutils) |
+| `outputs/best_model/` | model Spark ML terbaik (`PipelineModel.load`) |
 | `report/figures/*.png` | 13 grafik untuk laporan |
 | `report/results_values.tex` | angka hasil dalam bentuk makro LaTeX |
 
 ## Laporan LaTeX
 Laporan ada di `report/` dan mengikuti template Telkom University (`main.tex` + satu berkas per bab,
 `References.bib`, gambar dari `report/figures/`). Kompilasi dengan pdfLaTeX + BibTeX, misalnya di Overleaf:
-*New Project → Upload Project* → unggah `laporan_overleaf.zip` (di folder induk proyek), lalu *Recompile*.
-Identitas penulis diisi di bagian `IDENTITAS` pada `main.tex`.
+*New Project → Upload Project* → unggah isi folder `report/`, lalu *Recompile*.
 
 ## Metodologi singkat
 - **Cleaning:** hapus duplikat/null, penjualan negatif → 0, `onpromotion` kosong → 0,
   harga minyak di-*forward/backward fill*, libur yang dipindahkan dan *Work Day* dibuang.
 - **Integrasi:** penjualan di-*broadcast join* dengan toko, minyak, libur nasional/provinsi/kota, dan
   jumlah transaksi toko 14 hari sebelumnya.
+- **Baris yang tidak dilatih:** hari toko tutup atau belum buka (nolnya bukan permintaan) dan baris tanpa riwayat penjualan.
 - **Transformasi:** target `log1p(sales)`. Kategori diubah dengan `StringIndexer` (+ `OneHotEncoder`
   dan `StandardScaler` untuk regresi linear).
-- **Anti-leakage:** semua fitur lag/rolling/transaksi hanya memakai data ≥ 14 hari sebelumnya (sama dengan horizon).
-  Rata-rata toko–kategori dihitung dari periode latih saja. Validasi memakai split berbasis waktu.
+- **Anti-leakage:** penjualan, transaksi, dan harga minyak hanya memakai data ≥ 14 hari sebelumnya (sama dengan horizon).
+  Rata-rata jangka panjang bersifat kumulatif. Data dibagi latih → validasi → uji berdasarkan waktu.
 - **Metrik utama:** RMSLE (metrik resmi kompetisi) dan NWRMSLE (bobot 1,25 untuk kategori *perishable*).
 
 ## Lisensi data

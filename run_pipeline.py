@@ -13,7 +13,7 @@ import os
 import time
 
 from src.config import Config
-from src.features import add_features
+from src.features import add_features, training_row_stats
 from src.ingest import load_raw
 from src.preprocess import integrate
 from src.report_values import write_values
@@ -32,6 +32,8 @@ def parse_args():
     p.add_argument("--test-days", type=int, default=Config.test_days)
     p.add_argument("--sample", type=float, default=1.0, help="fraksi data latih (0-1]")
     p.add_argument("--fast", action="store_true", help="model lebih kecil & cepat")
+    p.add_argument("--no-tune", action="store_true",
+                   help="lewati pencarian pengaturan model pada data validasi")
     p.add_argument("--driver-memory", default=Config.driver_memory)
     p.add_argument("--cores", type=int, default=Config.cores,
                    help="jumlah core Spark (naikkan bersama --driver-memory)")
@@ -46,7 +48,7 @@ def main():
     a = parse_args()
     cfg = Config(data_dir=a.data_dir, start_date=a.start, end_date=a.end, test_days=a.test_days,
                  train_sample_fraction=a.sample, fast=a.fast, driver_memory=a.driver_memory, cores=a.cores,
-                 count_full_raw=not a.skip_full_count)
+                 count_full_raw=not a.skip_full_count, tune=not a.no_tune)
     for d in (cfg.work_dir, cfg.out_dir, cfg.fig_dir):
         os.makedirs(d, exist_ok=True)
     spark = get_spark(cfg)
@@ -60,20 +62,22 @@ def main():
         print("[pipeline] memakai parquet yang sudah ada")
         with open(stats_path) as f:
             stats.update(json.load(f))
-        df = spark.read.parquet(feat_path).cache()
+        df = spark.read.parquet(feat_path)   # kolumnar: hanya kolom yang dipakai yang dibaca
     else:
         print(f"[pipeline] memproses {cfg.load_start} s.d. {cfg.end_date}")
         df = add_features(integrate(tables, cfg, stats), cfg, stats)
         if writable:
             # Simpan ke Parquet (kolumnar, terkompresi) dan partisi per bulan
             df.write.mode("overwrite").partitionBy("month").parquet(feat_path)
-            df = spark.read.parquet(feat_path).cache()
+            df = spark.read.parquet(feat_path)   # kolumnar: hanya kolom yang dipakai yang dibaca
         else:
             print("[pipeline] PERINGATAN: Windows tanpa HADOOP_HOME/winutils -> Parquet tidak "
                   "ditulis; data fitur disimpan sebagai checkpoint lokal Spark (memori + disk).")
             df = df.persist(StorageLevel.MEMORY_AND_DISK).localCheckpoint(eager=True)
         with open(stats_path, "w") as f:
             json.dump(stats, f, default=str)
+    training_row_stats(df, stats)
+    stats["prep_seconds"] = time.time() - t0
     print(f"[pipeline] preprocessing selesai dalam {time.time() - t0:.0f} detik")
 
     eda(df, tables["transactions"], cfg, stats)

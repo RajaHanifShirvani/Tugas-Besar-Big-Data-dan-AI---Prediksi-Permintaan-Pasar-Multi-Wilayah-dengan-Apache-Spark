@@ -1,0 +1,177 @@
+{
+  "raw_rows": 3000888,
+  "raw_start": "2013-01-01",
+  "raw_end": "2017-08-15",
+  "read_seconds": 2.4829204082489014,
+  "loaded_rows": 3000888,
+  "dropped_null_dup_rows": 0,
+  "negative_sales_rows": 0,
+  "null_promo_rows": 0,
+  "zero_sales_rows": 939130,
+  "first_date": "2013-01-01",
+  "zero_structural_rows": 241890,
+  "zero_demand_rows": 697240,
+  "no_history_rows": 67089,
+  "feature_seconds": 27.132322311401367,
+  "prep_seconds": 29.61524271965027,
+  "n_rows": 3000888,
+  "n_stores": 54,
+  "n_series": 1782,
+  "n_cities": 22,
+  "n_states": 16,
+  "n_families": 33,
+  "total_units": 1073644952.2030567,
+  "yearly_median_units": {
+    "2013": 350176.176924,
+    "2014": 557914.8167627498,
+    "2015": 650622.2601450002,
+    "2016": 738543.9169989999,
+    "2017": 795116.1360698999
+  },
+  "yearly_peak": {
+    "2013": [
+      "2013-12-23",
+      792865.2844270001
+    ],
+    "2014": [
+      "2014-12-23",
+      1064977.9730725007
+    ],
+    "2015": [
+      "2015-10-04",
+      1234130.938595
+    ],
+    "2016": [
+      "2016-04-18",
+      1345920.6048928997
+    ],
+    "2017": [
+      "2017-04-01",
+      1463083.962459
+    ]
+  },
+  "top_state": "Pichincha",
+  "top_state_share": 54.49356364120823,
+  "top_state_stores": 19,
+  "top_family": "GROCERY I",
+  "peak_dow": "Minggu",
+  "low_dow": "Kamis",
+  "peak_low_ratio": 63.322466471158336,
+  "promo_share": 20.371603338745064,
+  "promo_first_date": "2014-04-01",
+  "promo_lift": 18.900300705728657,
+  "promo_groups": 5202,
+  "promo_lift_family": {
+    "DELI": 4.429760099637569,
+    "PERSONAL CARE": 1.836128584684804,
+    "MEATS": 18.976557346962654,
+    "POULTRY": 11.63409392865099,
+    "BREAD/BAKERY": 9.571459963666074,
+    "DAIRY": 3.0958938714414685,
+    "CLEANING": 2.6326151572309664,
+    "PRODUCE": 27.424978509105934,
+    "BEVERAGES": 28.122272005779024,
+    "GROCERY I": 9.002370906168355
+  },
+  "promo_lift_naive": 546.1604078833942,
+  "skew_raw": 7.358754140591969,
+  "skew_log": 0.4082952945206695,
+  "n_transactions": 141478945,
+  "fit_rows": 2642013,
+  "val_rows": 24948,
+  "best_params": {
+    "Linear Regression": {},
+    "Random Forest": {
+      "numTrees": 50,
+      "maxDepth": 12
+    },
+    "Gradient-Boosted Trees": {
+      "maxIter": 60,
+      "maxDepth": 10,
+      "stepSize": 0.1
+    }
+  },
+  "best_model": "Gradient-Boosted Trees",
+  "train_rows": 2666961,
+  "test_rows": 24948,
+  "excluded_rows": 308979,
+  "strong_baseline": "Pembanding: rata-rata hari sama",
+  "improve_vs_strong": 24.67894250335585,
+  "improve_vs_weak": 25.234534234340288,
+  "daily_total_error": 4.476416360444402,
+  "state_wape": {
+    "Esmeraldas": 12.78229646170154,
+    "Bolivar": 13.848455347318778,
+    "Imbabura": 14.371379033888813,
+    "Cotopaxi": 15.263348791398393,
+    "Manabi": 15.360359910486485,
+    "Guayas": 15.628435220580316,
+    "Pichincha": 16.111096253441314,
+    "Santo Domingo de los Tsachilas": 16.500829677369023,
+    "Los Rios": 16.54459522982946,
+    "Tungurahua": 16.7724106464023,
+    "Santa Elena": 18.778760425861737,
+    "Azuay": 20.38183854675763,
+    "Pastaza": 20.563108268709712,
+    "Chimborazo": 20.588306604978392,
+    "El Oro": 21.240354260070067,
+    "Loja": 23.64758822470856
+  },
+  "best_state_err": "Esmeraldas",
+  "worst_state_err": "Loja",
+  "top_items": [
+    "GROCERY I",
+    "BEVERAGES",
+    "PRODUCE"
+  ],
+  "top_item_wape": {
+    "GROCERY I": 3.817786812269841,
+    "BEVERAGES": 6.032310868329689,
+    "PRODUCE": 8.344628562656924
+  },
+  "top_item_bias": {
+    "GROCERY I": 0.8736412539827931,
+    "BEVERAGES": 0.7729368007441062,
+    "PRODUCE": 8.229102580065017
+  },
+  "family_wape": {
+    "DAIRY": 11.568018531487132,
+    "GROCERY I": 12.2473615160858,
+    "BREAD/BAKERY": 12.58144287698866,
+    "MEATS": 13.71599683893227,
+    "POULTRY": 13.855835270331497,
+    "PRODUCE": 13.945336034886688,
+    "DELI": 14.776357295876405,
+    "PERSONAL CARE": 15.519458758078367,
+    "BEVERAGES": 16.936591924198314,
+    "EGGS": 17.207272930001608,
+    "PREPARED FOODS": 18.082603994614896,
+    "FROZEN FOODS": 18.505095952001664,
+    "CLEANING": 20.782208529492276,
+    "SEAFOOD": 21.91433730127164,
+    "HOME CARE": 25.369518470701053,
+    "LIQUOR,WINE,BEER": 28.21017768856725,
+    "PLAYERS AND ELECTRONICS": 28.35805121596203,
+    "LAWN AND GARDEN": 32.01545681630822,
+    "PET SUPPLIES": 32.137976020079115,
+    "BEAUTY": 35.57309058883247,
+    "HOME AND KITCHEN II": 35.72007584024444,
+    "HOME AND KITCHEN I": 38.005620550182265,
+    "LADIESWEAR": 38.26718223787502,
+    "AUTOMOTIVE": 38.336879508496565,
+    "GROCERY II": 38.883395408141574,
+    "CELEBRATION": 38.90243921094496,
+    "MAGAZINES": 40.09347647634323,
+    "LINGERIE": 50.52381989621607,
+    "HARDWARE": 73.83598458279839,
+    "BABY CARE": 147.59397004609488,
+    "HOME APPLIANCES": 192.28365207223314,
+    "SCHOOL AND OFFICE SUPPLIES": 334.99788920985634,
+    "BOOKS": 479.00846462839064
+  },
+  "best_family_err": "DAIRY",
+  "worst_family_err": "BOOKS",
+  "top_feature": "lag_14",
+  "second_feature": "roll_mean_14",
+  "total_seconds": 1301.3335723876953
+}

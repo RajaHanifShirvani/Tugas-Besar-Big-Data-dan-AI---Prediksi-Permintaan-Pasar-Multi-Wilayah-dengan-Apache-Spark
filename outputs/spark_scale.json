@@ -1,0 +1,78 @@
+[
+  {
+    "seconds": 2.6102676391601562,
+    "rows": 3000888,
+    "check": 8691296.03,
+    "peak_gb": 1.327321088,
+    "over_limit": false,
+    "k": 1,
+    "tool": "pandas",
+    "csv_mb": 124.801262
+  },
+  {
+    "seconds": 7.405836582183838,
+    "rows": 3000888,
+    "check": 8691296.03,
+    "peak_gb": 1.949097984,
+    "over_limit": false,
+    "k": 1,
+    "tool": "spark",
+    "csv_mb": 124.801262
+  },
+  {
+    "seconds": 5.420068025588989,
+    "rows": 6001776,
+    "check": 17382592.05,
+    "peak_gb": 2.290458624,
+    "over_limit": false,
+    "k": 2,
+    "tool": "pandas",
+    "csv_mb": 256.104404
+  },
+  {
+    "seconds": 8.79441213607788,
+    "rows": 6001776,
+    "check": 17382592.05,
+    "peak_gb": 2.7128832,
+    "over_limit": false,
+    "k": 2,
+    "tool": "spark",
+    "csv_mb": 256.104404
+  },
+  {
+    "seconds": null,
+    "peak_gb": 4.4087296,
+    "over_limit": true,
+    "k": 5,
+    "tool": "pandas",
+    "csv_mb": 650.01383
+  },
+  {
+    "seconds": 15.82977032661438,
+    "rows": 15004440,
+    "check": 43456480.14,
+    "peak_gb": 3.305066496,
+    "over_limit": false,
+    "k": 5,
+    "tool": "spark",
+    "csv_mb": 650.01383
+  },
+  {
+    "seconds": null,
+    "peak_gb": 4.169490432,
+    "over_limit": true,
+    "k": 10,
+    "tool": "pandas",
+    "csv_mb": 1306.52954
+  },
+  {
+    "seconds": 24.03335976600647,
+    "rows": 30008880,
+    "check": 86912960.27,
+    "peak_gb": 3.312525312,
+    "over_limit": false,
+    "k": 10,
+    "tool": "spark",
+    "csv_mb": 1306.52954
+  }
+]

@@ -6,7 +6,7 @@
 \newcommand{\valNullPromoRows}{0}
 \newcommand{\valDropRows}{0}
 \newcommand{\valRows}{3.000.888}
-\newcommand{\valTrainRows}{2.975.940}
+\newcommand{\valTrainRows}{2.666.961}
 \newcommand{\valTestRows}{24.948}
 \newcommand{\valRawStart}{2013-01-01}
 \newcommand{\valRawEnd}{2017-08-15}
@@ -28,26 +28,37 @@
 \newcommand{\valPeakDow}{Minggu}
 \newcommand{\valLowDow}{Kamis}
 \newcommand{\valPeakLowRatio}{63,3}
-\newcommand{\valPromoLift}{111,8}
+\newcommand{\valPromoLift}{18,9}
 \newcommand{\valPromoShare}{20,4}
-\newcommand{\valSkewRaw}{6,33}
+\newcommand{\valSkewRaw}{7,36}
 \newcommand{\valSkewLog}{0,41}
 \newcommand{\valBestModel}{Gradient-Boosted Trees}
-\newcommand{\valBestRmsle}{0,4237}
-\newcommand{\valBestNwrmsle}{0,4171}
-\newcommand{\valBestMae}{77,17}
-\newcommand{\valBestWape}{16,8}
-\newcommand{\valBestRsq}{0,972}
-\newcommand{\valBaseRmsle}{0,5572}
-\newcommand{\valImprove}{23,9}
-\newcommand{\valDailyTotalErr}{2,7}
-\newcommand{\valBestStateErr}{Bolivar}
-\newcommand{\valWorstStateErr}{Santa Elena}
+\newcommand{\valBestRmsle}{0,4166}
+\newcommand{\valBestNwrmsle}{0,4095}
+\newcommand{\valBestMae}{75,86}
+\newcommand{\valBestWape}{16,5}
+\newcommand{\valBestRsq}{0,973}
+\newcommand{\valBaseRmsle}{0,5531}
+\newcommand{\valStrongBase}{Pembanding: rata-rata hari sama}
+\newcommand{\valBaseWape}{17,0}
+\newcommand{\valImprove}{24,7}
+\newcommand{\valZeroStructural}{241.890}
+\newcommand{\valZeroDemand}{697.240}
+\newcommand{\valNoHistory}{67.089}
+\newcommand{\valExcludedRows}{308.979}
+\newcommand{\valReadSeconds}{2}
+\newcommand{\valPrepSeconds}{30}
+\newcommand{\valTotalMinutes}{21,7}
+\newcommand{\valDailyTotalErr}{4,5}
+\newcommand{\valBestStateErr}{Esmeraldas}
+\newcommand{\valWorstStateErr}{Loja}
 \newcommand{\valBestFamilyErr}{DAIRY}
 \newcommand{\valWorstFamilyErr}{BOOKS}
 \newcommand{\valTopFeature}{lag\_14}
 \newcommand{\valSecondFeature}{roll\_mean\_14}
-\newcommand{\valMetricRows}{Baseline (Rolling Mean) & 0,5572 & 0,5467 & 95,54 & 20,8 & 0,951 & 0 \\
-Linear Regression & 0,5728 & 0,5644 & 139,45 & 30,4 & 0,948 & 12 \\
-Random Forest & 0,4586 & 0,4500 & 81,04 & 17,7 & 0,967 & 90 \\
-\textbf{Gradient-Boosted Trees} & 0,4237 & 0,4171 & 77,17 & 16,8 & 0,972 & 190 \\}
+\newcommand{\valMetricRows}{Pembanding: rata-rata 2 minggu & 0,5572 & 0,5467 & 95,54 & 20,8 & 0,951 & 0 \\
+Pembanding: hari sama 2 minggu lalu & 0,6208 & 0,6083 & 98,23 & 21,4 & 0,939 & 0 \\
+Pembanding: rata-rata hari sama & 0,5531 & 0,5414 & 78,00 & 17,0 & 0,952 & 0 \\
+Linear Regression & 0,5385 & 0,5282 & 96,76 & 21,1 & 0,954 & 10 \\
+Random Forest & 0,4398 & 0,4318 & 75,60 & 16,5 & 0,969 & 130 \\
+\textbf{Gradient-Boosted Trees} & 0,4166 & 0,4095 & 75,86 & 16,5 & 0,973 & 205 \\}

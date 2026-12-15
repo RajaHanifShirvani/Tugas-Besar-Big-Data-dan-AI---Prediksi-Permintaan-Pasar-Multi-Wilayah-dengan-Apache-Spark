@@ -24,13 +24,18 @@
 \usepackage{tabularx}
 \usepackage{float}
 \usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{positioning}
 
 \usepackage{hyperref}
 \hypersetup{colorlinks=true,allcolors=black,urlcolor=blue}
 
 \makeatletter
+\def\do@url@hyp{\do\-}
 \patchcmd{\ttlh@hang}{\parindent\z@}{\parindent\z@\leavevmode}{}{}
 \patchcmd{\ttlh@hang}{\noindent}{}{}{}
+% Ruang nomor bab di daftar isi (angka Romawi III/IV lebih lebar)
+\patchcmd{\l@chapter}{1.5em}{2.4em}{}{}
 \makeatother
 
 \newcommand{\bigsize}{\fontsize{16pt}{14pt}\selectfont}
@@ -59,16 +64,15 @@
 %  IDENTITAS -- WAJIB DIISI (ganti semua teks di dalam [ ... ])
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \title{Prediksi Permintaan Pasar Multi-Wilayah Menggunakan Apache Spark pada Data Penjualan Ritel Corporaci\'on Favorita}\let\Title\@title
-\author{[Nama Anggota 1]}  \let\Author\@author
-\newcommand{\NIM}{[NIM Anggota 1]}
-\newcommand{\AnggotaDua}{[Nama Anggota 2]}
-\newcommand{\NIMDua}{[NIM Anggota 2]}
-\newcommand{\Prodi}{[Nama Program Studi]}
-\newcommand{\Fakultas}{[Nama Fakultas]}
-\newcommand{\Kelas}{[Kode Kelas]}
+\author{Daniandra Prayudisty Ilham}  \let\Author\@author
+\newcommand{\NIM}{103012300052}
+\newcommand{\AnggotaDua}{Raja Hanif Shirvani}
+\newcommand{\NIMDua}{103012300315}
+\newcommand{\Prodi}{S1 Informatika}
+\newcommand{\Fakultas}{Fakultas Informatika}
 \newcommand{\MataKuliah}{Artificial Intelligence dan Big Data}
 \newcommand{\Dosen}{[Nama Dosen Pengampu]}
-\newcommand{\Repo}{\url{https://github.com/[username]/favorita-demand-forecasting}}
+\newcommand{\Repo}{\url{https://github.com/RajaHanifShirvani/Tugas-Besar-Big-Data-dan-AI---Prediksi-Permintaan-Pasar-Multi-Wilayah-dengan-Apache-Spark.git}}
 \date{2026}           \let\Date\@date
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \makeatother
@@ -83,7 +87,14 @@
 \end{titlepage}
 
 \cleardoublepage
+\addcontentsline{toc}{chapter}{Abstrak}
+\input{Abstrak}
+
+\cleardoublepage
+\begingroup
+\small
 \tableofcontents
+\endgroup
 
 \cleardoublepage
 \pagenumbering{arabic}
@@ -98,7 +109,7 @@
 \bibliography{References}
 
 \cleardoublepage
-\addcontentsline{toc}{chapter}{Lampiran: Cara Menjalankan Program}
+\addcontentsline{toc}{chapter}{Lampiran}
 \input{LampiranA}
 
 \end{document}

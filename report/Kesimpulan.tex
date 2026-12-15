@@ -2,15 +2,15 @@
 
 \section{Kesimpulan}
 \begin{enumerate}
-  \item Apache Spark berhasil mengolah seluruh 3.000.888 baris data penjualan dari lima tabel, meliputi pembersihan, penggabungan, transformasi, dan pembentukan 27 fitur. Seluruh program berjalan sekitar 6 menit di laptop dengan RAM 12 GB.
-  \item Gradient-Boosted Trees adalah model terbaik dengan RMSLE 0,4237 dan WAPE 16,8\%, atau 23,9\% lebih baik daripada model pembanding sederhana. Untuk tiga kategori terlaris, kesalahan prediksi harian hanya 4,2--5,7\%.
-  \item Penjualan paling banyak terjadi di Pichincha (54,5\%), pada hari Minggu, dan pada bulan Desember. Promosi menaikkan penjualan sekitar 112\%. Faktor terpenting untuk meramal adalah penjualan 14 hari sebelumnya.
-  \item Prediksi kurang tepat untuk kategori yang jarang terjual dan untuk toko dengan pola musiman yang kuat, seperti di Santa Elena.
+  \item Apache Spark mengolah 3.000.888 baris dari lima tabel menjadi 27 fitur dalam 29,6 detik. Untuk ukuran ini pandas sebenarnya lebih cepat, tetapi dengan batas memori 4 GB hanya Spark yang menyelesaikan percobaan 15 dan 30 juta baris.
+  \item Gradient-Boosted Trees memprediksi penjualan 14 hari ke depan dengan RMSLE 0,4166, yaitu 24,7\% lebih baik daripada pembanding terkuat, dan unggul pada kelima periode uji. Dalam satuan unit keunggulannya kecil (WAPE 16,5\% dibanding 17,0\%), terutama karena satu kategori musiman, yaitu perlengkapan sekolah.
+  \item Faktor terpenting adalah penjualan 14 hari lalu, kemudian jumlah produk promosi. Promosi berkaitan dengan kenaikan penjualan 18,9\% di toko dan tahun yang sama. Penjualan terpusat di Pichincha (54,5\%), pada hari Minggu, dan pada bulan Desember.
 \end{enumerate}
 
 \section{Saran}
 \begin{enumerate}
-  \item Menguji model pada beberapa periode yang berbeda dan mencari pengaturan model terbaik secara otomatis.
-  \item Membuat model khusus untuk kategori yang jarang terjual.
-  \item Menjalankan program yang sama di klaster Spark untuk data yang lebih besar, misalnya data penjualan per produk.
+  \item Membatasi prediksi maksimum per kategori atau menambahkan penanda musim sekolah, agar tidak terjadi lonjakan prediksi yang tidak masuk akal.
+  \item Membuat model khusus untuk kategori yang jarang terjual, misalnya menebak dulu apakah akan terjual, lalu berapa jumlahnya.
+  \item Menambahkan rentang prediksi agar stok cadangan dapat dihitung secara terukur.
+  \item Menguji program di klaster Spark dengan data penjualan per barang.
 \end{enumerate}
