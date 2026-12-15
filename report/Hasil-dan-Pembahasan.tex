@@ -107,6 +107,8 @@ Satu periode uji belum cukup, apalagi 2--15 Agustus memuat libur yang dipindahka
 \label{tab:ulang}
 \footnotesize
 \renewcommand{\arraystretch}{1.1}
+\setlength{\tabcolsep}{4pt}
+\resizebox{\linewidth}{!}{%
 \begin{tabular}{|l|r|r|r|r|}
 \hline
 & \multicolumn{2}{c|}{\textbf{RMSLE}} & \multicolumn{2}{c|}{\textbf{WAPE}} \\ \hline
@@ -117,7 +119,7 @@ Satu periode uji belum cukup, apalagi 2--15 Agustus memuat libur yang dipindahka
 5--18 Juli & \textbf{0,388} & 0,425 & 12,6\% & \textbf{12,1\%} \\ \hline
 2--15 Agustus & \textbf{0,417} & 0,553 & \textbf{16,5\%} & 17,0\% \\ \hline
 Rata-rata $\pm$ simpangan baku & $0{,}402 \pm 0{,}013$ & $0{,}470 \pm 0{,}053$ & $14{,}6 \pm 2{,}0\%$ & $15{,}1 \pm 2{,}1\%$ \\ \hline
-\end{tabular}
+\end{tabular}}
 \end{table}
 
 RMSLE Gradient-Boosted Trees lebih baik pada kelima periode dan lebih stabil. Rata-rata keunggulannya 14,4\%, sehingga angka 24,7\% pada data uji tergolong tinggi. Untuk WAPE, model hanya menang pada tiga dari lima periode.
@@ -126,22 +128,20 @@ RMSLE Gradient-Boosted Trees lebih baik pada kelima periode dan lebih stabil. Ra
 \subsection{Total dan Kategori Terlaris}
 Prediksi mengikuti pola naik-turun harian, tetapi totalnya 4,5\% lebih tinggi daripada kenyataan (Gambar~\ref{fig:avp}). Kelebihan terbesar terjadi pada 11--13 Agustus, akhir pekan panjang karena libur \textit{Primer Grito de Independencia} dipindahkan ke 11 Agustus. Sekitar seperlimanya berasal dari perlengkapan sekolah.
 
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.62\linewidth]{fig_actual_vs_pred.png}
+\caption{Total penjualan harian aktual dan prediksi}
+\label{fig:avp}
+\end{figure}
+
 Jika dijumlahkan untuk seluruh toko, kesalahan harian tiga kategori terlaris adalah 3,8\% untuk GROCERY I, 6,0\% untuk BEVERAGES, dan 8,3\% untuk PRODUCE (Gambar~\ref{fig:item}). Pada tingkat ini prediksi dapat membantu merencanakan pesanan ke pemasok, tetapi tidak selalu tepat. Permintaan PRODUCE hampir selalu ditebak terlalu tinggi, dan pada 12 Agustus meleset 21\%.
 
 \begin{figure}[H]
 \centering
-\begin{minipage}[c]{0.49\linewidth}
-  \centering
-  \includegraphics[width=\linewidth]{fig_actual_vs_pred.png}
-  \caption{Total penjualan harian aktual dan prediksi}
-  \label{fig:avp}
-\end{minipage}\hfill
-\begin{minipage}[c]{0.49\linewidth}
-  \centering
-  \includegraphics[width=\linewidth]{fig_item_forecast.png}
-  \caption{Prediksi dan penjualan aktual tiga kategori terlaris}
-  \label{fig:item}
-\end{minipage}
+\includegraphics[width=0.55\linewidth]{fig_item_forecast.png}
+\caption{Prediksi dan penjualan aktual tiga kategori terlaris}
+\label{fig:item}
 \end{figure}
 
 \subsection{Kesalahan per Provinsi dan Kategori}

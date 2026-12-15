@@ -56,6 +56,11 @@
 \cfoot{\thepage}
 \renewcommand{\headrulewidth}{0pt}
 
+% Jarak antara judul tabel dan tabel
+\AtBeginEnvironment{table}{\setlength{\belowcaptionskip}{4pt}}
+% Pemenggalan kata dan kata sambung sitasi
+\AtBeginDocument{\hyphenation{Kapan Parquet data dari}\def\harvardand{dan}}
+
 % Gambar hasil program ada di folder figures/ (dibuat otomatis oleh notebook / run_pipeline.py)
 \graphicspath{{figures/}{./}}
 
@@ -92,7 +97,7 @@
 
 \cleardoublepage
 \begingroup
-\small
+\linespread{0.9}\small
 \tableofcontents
 \endgroup
 

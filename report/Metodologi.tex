@@ -9,7 +9,7 @@ Pengerjaan mengikuti urutan sel pada notebook (Gambar~\ref{fig:alur}). Spark men
   panah/.style={->, >=stealth, thick}]
 \node[kotak] (a) {\textbf{1. Membaca data}\\ 5 berkas, 3 juta baris};
 \node[kotak, right=of a] (b) {\textbf{2. Pembersihan \& penggabungan}\\ 5 tabel, skala logaritma};
-\node[kotak, right=of b] (c) {\textbf{3. Pembentukan fitur}\\ disimpan sebagai Parquet};
+\node[kotak, right=of b] (c) {\textbf{3. Pembuatan fitur}\\ simpan ke Parquet};
 \node[kotak, below=of c] (d) {\textbf{4. Analisis data}\\ ringkasan \& grafik};
 \node[kotak, left=of d] (e) {\textbf{5. Pemodelan}\\ latih, validasi, uji};
 \node[kotak, left=of e] (f) {\textbf{6. Evaluasi}\\ \& penafsiran};
@@ -20,7 +20,7 @@ Pengerjaan mengikuti urutan sel pada notebook (Gambar~\ref{fig:alur}). Spark men
 \label{fig:alur}
 \end{figure}
 
-\section{Membaca, Membersihkan, dan Menggabungkan Data}
+\section{Pembersihan dan Penggabungan Data}
 \texttt{train.csv} dibaca dengan skema kolom yang sudah ditentukan, sehingga Spark tidak perlu membaca berkas dua kali untuk menebak tipe data. Setelah itu data diolah sebagai berikut.
 \begin{itemize}[noitemsep]
   \item \textbf{Pembersihan.} Baris kosong atau ganda dihapus dan penjualan negatif diubah menjadi 0.
@@ -64,11 +64,11 @@ Data dibagi menjadi tiga bagian berdasarkan waktu, bukan secara acak: \textbf{da
 
 \begin{table}[H]
 \centering
-\caption{Model dan pengaturan terpilih (hasil semua percobaan ada di Lampiran)}
+\caption{Model dan pengaturan terpilih}
 \label{tab:model}
 \footnotesize
 \renewcommand{\arraystretch}{1.15}
-\begin{tabularx}{\linewidth}{|p{3.1cm}|X|p{4.4cm}|}
+\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{2.9cm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{3.7cm}|}
 \hline
 \textbf{Model} & \textbf{Cara kerja} & \textbf{Pengaturan} \\ \hline
 Linear Regression & menjumlahkan fitur yang dikalikan bobot; kategori diubah menjadi angka biner dan skala fitur diseragamkan & 50 iterasi, regularisasi 0,01 \\ \hline
@@ -77,10 +77,12 @@ Gradient-Boosted Trees \citep{friedman2001greedy} & membangun pohon berurutan; s
 \end{tabularx}
 \end{table}
 
+Linear Regression dipilih sebagai model dasar yang mudah ditafsirkan. Kedua model pohon dipilih karena dapat menangkap hubungan yang tidak lurus, misalnya efek promosi yang berbeda di setiap kategori, dan karena terbukti kuat pada peramalan ritel (Subbab~\ref{sec:terkait}). Hasil semua percobaan pengaturan ada di Lampiran.
+
 Kategori mudah rusak diberi bobot 1,25 saat pelatihan, karena kesalahan stoknya paling merugikan. Kedua model pohon memakai \texttt{maxBins} 64, di atas jumlah kategori produk (33), agar setiap kategori dapat dibedakan.
 
 \section{Ukuran Evaluasi}
-Ukuran utama adalah RMSLE, ukuran resmi kompetisi Kaggle untuk dataset ini:
+Ukuran utama adalah RMSLE, ukuran resmi kompetisi Kaggle ini:
 \begin{equation}
 \text{RMSLE} = \sqrt{\frac{1}{n}\sum_{i=1}^{n}\left(\ln(1+\hat{y}_i) - \ln(1+y_i)\right)^2}
 \end{equation}
