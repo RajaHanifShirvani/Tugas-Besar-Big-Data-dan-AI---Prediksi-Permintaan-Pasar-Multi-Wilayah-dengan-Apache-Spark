@@ -47,6 +47,8 @@
 \titlespacing*{\subsection}{0pt}{6pt}{2pt}
 \setlength{\textfloatsep}{8pt}\setlength{\intextsep}{8pt}\setlength{\abovecaptionskip}{4pt}
 \setcounter{tocdepth}{1}
+% Hindari baris yang melewati margin kanan
+\setlength{\emergencystretch}{2em}
 \makeatletter\newcommand{\daftarisi}{\@starttoc{toc}}\makeatother
 \renewcommand{\thechapter}{\Roman{chapter}}
 \renewcommand\thesection{\arabic{chapter}.\arabic{section}}
@@ -117,6 +119,7 @@
 \input{Hasil-dan-Pembahasan}
 \input{Kesimpulan}
 
+\clearpage
 \addcontentsline{toc}{chapter}{Daftar Pustaka}
 \begingroup
 \small
@@ -125,6 +128,7 @@
 \bibliography{References}
 \endgroup
 
+\clearpage
 \addcontentsline{toc}{chapter}{Lampiran}
 \input{LampiranA}
 

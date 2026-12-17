@@ -290,25 +290,25 @@ def plots():
     import matplotlib.pyplot as plt
     from src.visualize import C1, C2
     sc, co = _load("spark_scale.json"), _load("spark_cores.json")
-    fig, axs = plt.subplots(1, 2, figsize=(8.5, 3.2), gridspec_kw={"width_ratios": [1.6, 1]})
+    fig, axs = plt.subplots(1, 2, figsize=(4.6, 1.9), layout="constrained", gridspec_kw={"width_ratios": [1.6, 1]})
     for tool, c, m in (("pandas", C2, "s--"), ("spark", C1, "o-")):
         ok = [r for r in sc if r["tool"] == tool and r["seconds"]]
-        axs[0].plot([r["k"] * 3 for r in ok], [r["seconds"] for r in ok], m, color=c,
+        axs[0].plot([r["k"] * 3 for r in ok], [r["seconds"] for r in ok], m, color=c, ms=3,
                     label="Spark" if tool == "spark" else "pandas")
     bad = [r for r in sc if r["tool"] == "pandas" and not r["seconds"]]
     if bad:
         # Tanda gagal ditaruh di atas area data, supaya tidak terbaca sebagai waktu pandas
         top = max(r["seconds"] for r in sc if r["seconds"]) * 1.35
-        axs[0].scatter([r["k"] * 3 for r in bad], [top] * len(bad), marker="x", color=C2, s=50, zorder=3)
+        axs[0].scatter([r["k"] * 3 for r in bad], [top] * len(bad), marker="x", color=C2, s=18, zorder=3)
         for r in bad:
             axs[0].annotate(f"pandas gagal\n(> {MEM_LIMIT_GB:.0f} GB)", (r["k"] * 3, top), ha="center", va="top",
-                            textcoords="offset points", xytext=(0, -6), fontsize=8.5, color=C2)
+                            textcoords="offset points", xytext=(0, -4), fontsize=6, color=C2)
         axs[0].set_ylim(top=top * 1.08); axs[0].set_xlim(right=34)
     axs[0].set_xlabel("Jumlah baris (juta)"); axs[0].set_ylabel("Waktu (detik)")
-    axs[0].set_ylim(bottom=0); axs[0].legend(frameon=False, fontsize=9, loc="upper left"); axs[0].set_title("Ukuran data")
+    axs[0].set_ylim(bottom=0); axs[0].legend(frameon=False, loc="upper left"); axs[0].set_title("Ukuran data")
     axs[1].bar([str(r["cores"]) for r in co], [r["seconds"] for r in co], color=C1)
     for i, r in enumerate(co):
-        axs[1].text(i, r["seconds"], f"{r['seconds']:.0f}", ha="center", va="bottom", fontsize=9)
+        axs[1].text(i, r["seconds"], f"{r['seconds']:.0f}", ha="center", va="bottom", fontsize=6)
     axs[1].set_xlabel("Jumlah core"); axs[1].set_title("Spark, 6 juta baris")
     fig.savefig("report/figures/fig_spark_performance.png"); plt.close(fig)
     print("[grafik] report/figures/fig_spark_performance.png")

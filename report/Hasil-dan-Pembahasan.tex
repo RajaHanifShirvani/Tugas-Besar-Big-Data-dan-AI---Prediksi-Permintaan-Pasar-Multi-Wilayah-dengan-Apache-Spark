@@ -15,7 +15,7 @@ Nilai tengah penjualan harian naik dari sekitar 350 ribu unit pada 2013 menjadi 
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.55\linewidth]{fig_daily_sales.png}
+\includegraphics[width=0.585\linewidth]{fig_daily_sales.png}
 \caption{Total penjualan harian seluruh toko}
 \label{fig:daily}
 \end{figure}
@@ -25,13 +25,13 @@ Pichincha, tempat ibu kota Quito, menyumbang 54,5\% penjualan dengan 19 toko, di
 
 \begin{figure}[H]
 \centering
-\begin{minipage}[t]{0.45\linewidth}
+\begin{minipage}[t]{0.554\linewidth}
   \centering
   \includegraphics[width=\linewidth]{fig_sales_by_state.png}
   \caption{Total penjualan per provinsi}
   \label{fig:state}
-\end{minipage}\hspace{0.04\linewidth}
-\begin{minipage}[t]{0.35\linewidth}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.4\linewidth}
   \centering
   \includegraphics[width=\linewidth]{fig_dow.png}
   \caption{Rata-rata penjualan per hari}
@@ -46,13 +46,13 @@ Kategori terlaris adalah GROCERY I, diikuti BEVERAGES dan PRODUCE. Promosi terja
 
 \begin{figure}[H]
 \centering
-\begin{minipage}[c]{0.56\linewidth}
+\begin{minipage}[c]{0.577\linewidth}
   \centering
   \includegraphics[width=\linewidth]{fig_heatmap_state_month.png}
   \caption{Indeks penjualan bulanan per provinsi (abu-abu: toko belum buka; 2017 hanya sampai Agustus)}
   \label{fig:heatmap}
-\end{minipage}\hspace{0.03\linewidth}
-\begin{minipage}[c]{0.38\linewidth}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.393\linewidth}
   \centering
   \includegraphics[width=\linewidth]{fig_promo_effect.png}
   \caption{Kenaikan penjualan saat promosi}
@@ -121,13 +121,13 @@ Jika dijumlahkan untuk seluruh toko, kesalahan harian tiga kategori terlaris ada
 
 \begin{figure}[H]
 \centering
-\begin{minipage}[c]{0.52\linewidth}
+\begin{minipage}[c]{0.516\linewidth}
   \centering
   \includegraphics[width=\linewidth]{fig_actual_vs_pred.png}
   \caption{Total penjualan harian aktual dan prediksi}
   \label{fig:avp}
-\end{minipage}\hspace{0.03\linewidth}
-\begin{minipage}[c]{0.4\linewidth}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.446\linewidth}
   \centering
   \includegraphics[width=\linewidth]{fig_item_forecast.png}
   \caption{Prediksi tiga kategori terlaris}
@@ -135,23 +135,14 @@ Jika dijumlahkan untuk seluruh toko, kesalahan harian tiga kategori terlaris ada
 \end{minipage}
 \end{figure}
 
-\subsection{Kesalahan per Provinsi dan Kategori}
-WAPE per provinsi berkisar dari 12,8\% di Esmeraldas sampai 23,6\% di Loja (Gambar~\ref{fig:errstate}). Per kategori (Gambar~\ref{fig:errfam}), kebutuhan sehari-hari seperti DAIRY, GROCERY I, dan BREAD/BAKERY hanya meleset 12--13\%. BOOKS, HOME APPLIANCES, dan BABY CARE meleset lebih dari 100\% karena jarang terjual, sedangkan perlengkapan sekolah meleset karena lonjakan musiman tadi. Untuk kelompok ini diperlukan stok cadangan dan penilaian manual.
+\subsection{Kesalahan per Kategori dan Provinsi}
+Per kategori (Gambar~\ref{fig:errfam}), kebutuhan sehari-hari seperti DAIRY, GROCERY I, dan BREAD/\allowbreak BAKERY hanya meleset 12--13\%. BOOKS, HOME APPLIANCES, dan BABY CARE meleset lebih dari 100\% karena jarang terjual, sedangkan perlengkapan sekolah meleset karena lonjakan musiman tadi. Untuk kelompok ini diperlukan stok cadangan dan penilaian manual. Per provinsi, WAPE berkisar dari 12,8\% di Esmeraldas sampai 23,6\% di Loja (Gambar~\ref{fig:errstate}).
 
 \begin{figure}[H]
 \centering
-\begin{minipage}[c]{0.38\linewidth}
-  \centering
-  \includegraphics[width=\linewidth]{fig_error_by_state.png}
-  \caption{WAPE per provinsi}
-  \label{fig:errstate}
-\end{minipage}\hspace{0.04\linewidth}
-\begin{minipage}[c]{0.36\linewidth}
-  \centering
-  \includegraphics[width=\linewidth]{fig_error_by_family.png}
-  \caption{WAPE per kategori produk}
-  \label{fig:errfam}
-\end{minipage}
+\includegraphics[width=0.97\linewidth]{fig_error_by_family.png}
+\caption{WAPE per kategori produk}
+\label{fig:errfam}
 \end{figure}
 
 \subsection{Faktor Paling Berpengaruh}
@@ -161,9 +152,18 @@ Hasilnya, \textbf{jumlah produk promosi} menjadi faktor terpenting (RMSLE naik 0
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.38\linewidth]{fig_feature_importance.png}
-\caption{Lima belas fitur terpenting menurut ukuran bawaan Spark}
-\label{fig:fi}
+\begin{minipage}[t]{0.454\linewidth}
+  \centering
+  \includegraphics[width=\linewidth]{fig_error_by_state.png}
+  \caption{WAPE per provinsi}
+  \label{fig:errstate}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.508\linewidth}
+  \centering
+  \includegraphics[width=\linewidth]{fig_feature_importance.png}
+  \caption{Lima belas fitur terpenting menurut ukuran bawaan Spark}
+  \label{fig:fi}
+\end{minipage}
 \end{figure}
 
 \section{Kinerja Spark}\label{sec:spark}
@@ -171,7 +171,7 @@ Untuk menguji apakah Spark benar-benar dibutuhkan, pekerjaan yang sama (membaca 
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.6\linewidth]{fig_spark_performance.png}
+\includegraphics[width=0.708\linewidth]{fig_spark_performance.png}
 \caption{Waktu pengolahan menurut ukuran data (kiri) dan jumlah \textit{core} (kanan)}
 \label{fig:spark}
 \end{figure}
