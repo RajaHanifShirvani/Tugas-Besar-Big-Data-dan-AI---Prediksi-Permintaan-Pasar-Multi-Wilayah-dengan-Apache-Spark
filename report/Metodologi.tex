@@ -1,11 +1,11 @@
 \chapter{Metodologi}
 
-Pengerjaan mengikuti urutan sel pada notebook (Gambar~\ref{fig:alur}). Spark menyusun seluruh perintah menjadi satu rencana kerja, lalu menjalankannya per partisi secara paralel.
+Pengerjaan mengikuti urutan sel pada notebook (Gambar~\ref{fig:alur}); Spark menjalankan setiap tahap per partisi secara paralel.
 
 \begin{figure}[H]
 \centering
-\begin{tikzpicture}[node distance=0.45cm and 0.4cm,
-  kotak/.style={rectangle, rounded corners, draw, align=center, text width=3.75cm, minimum height=1.25cm, font=\footnotesize},
+\begin{tikzpicture}[node distance=0.3cm and 0.4cm,
+  kotak/.style={rectangle, rounded corners, draw, align=center, text width=3.75cm, minimum height=1cm, font=\footnotesize},
   panah/.style={->, >=stealth, thick}]
 \node[kotak] (a) {\textbf{1. Membaca data}\\ 5 berkas, 3 juta baris};
 \node[kotak, right=of a] (b) {\textbf{2. Pembersihan \& penggabungan}\\ 5 tabel, skala logaritma};
@@ -21,18 +21,15 @@ Pengerjaan mengikuti urutan sel pada notebook (Gambar~\ref{fig:alur}). Spark men
 \end{figure}
 
 \section{Pembersihan dan Penggabungan Data}
-\texttt{train.csv} dibaca dengan skema kolom yang sudah ditentukan, sehingga Spark tidak perlu membaca berkas dua kali untuk menebak tipe data. Setelah itu data diolah sebagai berikut.
+\texttt{train.csv} dibaca dengan skema kolom yang sudah ditentukan agar Spark tidak membaca berkas dua kali. Data lalu diolah sebagai berikut.
 \begin{itemize}[noitemsep]
   \item \textbf{Pembersihan.} Baris kosong atau ganda dihapus dan penjualan negatif diubah menjadi 0.
   \item \textbf{Harga minyak.} Harga hanya tercatat pada hari kerja dan 43 nilainya kosong, sehingga diisi harga hari sebelumnya.
   \item \textbf{Hari libur.} Libur yang dipindahkan tidak dihitung pada tanggal aslinya. Peristiwa khusus, seperti gempa Manab\'i 2016 dan Black Friday, dipisahkan dari hari libur.
-  \item \textbf{Penggabungan.} Keempat tabel pendukung berukuran kecil, sehingga Spark mengirim salinannya ke setiap \textit{executor} (\textit{broadcast join}) dan tabel penjualan tidak perlu dipindahkan. Hari libur digabung menurut cakupannya (nasional, provinsi, atau kota).
-  \item \textbf{Skala logaritma.} Sebaran penjualan sangat timpang, dengan kemencengan (\textit{skewness}) 7,36. Karena itu model memprediksi $y = \ln(1 + \text{penjualan})$, yang kemencengannya hanya 0,41 (histogram ada di Lampiran).
+  \item \textbf{Penggabungan.} Keempat tabel pendukung kecil, sehingga salinannya dikirim ke setiap \textit{executor} (\textit{broadcast join}) tanpa memindahkan tabel penjualan. Hari libur digabung menurut cakupannya (nasional, provinsi, atau kota).
+  \item \textbf{Normalisasi.} Untuk Linear Regression, kategori diubah menjadi angka biner dan setiap fitur diseragamkan skalanya (\textit{StandardScaler}). Model pohon tidak memerlukannya.
+  \item \textbf{Skala logaritma.} Sebaran penjualan sangat timpang, dengan kemencengan (\textit{skewness}) 7,36. Karena itu model memprediksi $y = \ln(1 + \text{penjualan})$, yang kemencengannya hanya 0,41. Prediksi dikembalikan ke satuan unit dengan $e^{\hat{y}} - 1$.
 \end{itemize}
-Hasil prediksi kemudian dikembalikan ke satuan unit dengan
-\begin{equation}
-\widehat{\text{penjualan}} = e^{\hat{y}} - 1 .
-\end{equation}
 
 \section{Pembentukan Fitur}
 Tabel~\ref{tab:fitur} menunjukkan 27 fitur yang dibentuk. Fitur masa lalu dihitung dengan fungsi jendela (\textit{window function}) Spark untuk setiap pasangan toko dan kategori.
@@ -55,12 +52,12 @@ Kategori (4) & kategori produk, tipe toko, kota, provinsi \\ \hline
 \end{tabularx}
 \end{table}
 
-\textbf{Mencegah kebocoran data.} Saat meramal 14 hari ke depan, penjualan 13 hari terakhir belum diketahui. Karena itu fitur penjualan, transaksi, dan harga minyak hanya diambil dari paling lambat 14 hari sebelumnya. Misalnya, ramalan 15 Agustus memakai penjualan 1 Agustus. Rata-rata jangka panjang dihitung secara kumulatif dengan batas yang sama, sehingga tidak ada baris yang melihat nilai targetnya sendiri.
+\textbf{Mencegah kebocoran data.} Saat meramal 14 hari ke depan, penjualan 13 hari terakhir belum diketahui. Karena itu fitur penjualan, transaksi, harga minyak, dan rata-rata jangka panjang hanya memakai data paling lambat 14 hari sebelumnya; misalnya ramalan 15 Agustus memakai penjualan 1 Agustus.
 
-\textbf{Baris yang tidak dilatih.} Toko dianggap tutup jika penjualan semua kategorinya nol pada hari itu. Baris seperti itu tidak dilatih karena nolnya bukan permintaan. Baris yang belum memiliki riwayat, yaitu 41 hari pertama tahun 2013 dan hari-hari awal setelah toko dibuka, juga dikeluarkan. Jika toko tutup tepat 14 hari sebelumnya, nilainya diganti rata-rata 4 minggu.
+\textbf{Baris yang tidak dilatih.} Hari ketika toko tutup (penjualan semua kategori nol) tidak dilatih karena nolnya bukan permintaan, begitu pula baris yang belum memiliki riwayat (41 hari pertama 2013 dan hari awal toko baru). Jika toko tutup tepat 14 hari sebelumnya, nilainya diganti rata-rata 4 minggu.
 
 \section{Pemodelan}
-Data dibagi menjadi tiga bagian berdasarkan waktu, bukan secara acak: \textbf{data latih} sampai 18 Juli 2017 (2.642.013 baris), \textbf{data validasi} 19 Juli--1 Agustus 2017 untuk memilih pengaturan dan model terbaik, serta \textbf{data uji} 2--15 Agustus 2017 (24.948 baris) yang dipakai satu kali untuk hasil akhir. Setelah pengaturan terpilih, model dilatih ulang dengan data latih dan validasi (2.666.961 baris). Validasi silang bawaan Spark tidak dipakai karena membagi data secara acak. Ketiga model pada Tabel~\ref{tab:model} dibandingkan dengan tiga pembanding sederhana: rata-rata 2 minggu, penjualan hari yang sama 2 minggu lalu, dan rata-rata hari yang sama pada 14, 21, dan 28 hari lalu.
+Data dibagi menjadi tiga bagian berdasarkan waktu, bukan secara acak: \textbf{data latih} sampai 18 Juli 2017 (2.642.013 baris), \textbf{data validasi} 19 Juli--1 Agustus 2017 untuk memilih pengaturan dan model terbaik, serta \textbf{data uji} 2--15 Agustus 2017 (24.948 baris) yang dipakai satu kali untuk hasil akhir. Model terpilih lalu dilatih ulang dengan data latih dan validasi (2.666.961 baris). Validasi silang bawaan Spark tidak dipakai karena membagi data secara acak. Ketiga model pada Tabel~\ref{tab:model} dibandingkan dengan tiga pembanding sederhana: rata-rata 2 minggu, penjualan hari yang sama 2 minggu lalu, dan rata-rata hari yang sama pada 14, 21, dan 28 hari lalu.
 
 \begin{table}[H]
 \centering
@@ -77,17 +74,17 @@ Gradient-Boosted Trees \citep{friedman2001greedy} & membangun pohon berurutan; s
 \end{tabularx}
 \end{table}
 
-Linear Regression dipilih sebagai model dasar yang mudah ditafsirkan. Kedua model pohon dipilih karena dapat menangkap hubungan yang tidak lurus, misalnya efek promosi yang berbeda di setiap kategori, dan karena terbukti kuat pada peramalan ritel (Subbab~\ref{sec:terkait}). Hasil semua percobaan pengaturan ada di Lampiran.
+Linear Regression dipilih sebagai model dasar yang mudah ditafsirkan. Kedua model pohon dipilih karena dapat menangkap hubungan yang tidak lurus, misalnya efek promosi yang berbeda di setiap kategori, dan karena terbukti kuat pada peramalan ritel (Subbab~\ref{sec:terkait}). Hasil semua percobaan pengaturan ada di Lampiran B.
 
-Kategori mudah rusak diberi bobot 1,25 saat pelatihan, karena kesalahan stoknya paling merugikan. Kedua model pohon memakai \texttt{maxBins} 64, di atas jumlah kategori produk (33), agar setiap kategori dapat dibedakan.
+Kategori mudah rusak diberi bobot 1,25 saat pelatihan, karena kesalahan stoknya paling merugikan.
 
 \section{Ukuran Evaluasi}
 Ukuran utama adalah RMSLE, ukuran resmi kompetisi Kaggle ini:
 \begin{equation}
 \text{RMSLE} = \sqrt{\frac{1}{n}\sum_{i=1}^{n}\left(\ln(1+\hat{y}_i) - \ln(1+y_i)\right)^2}
 \end{equation}
-RMSLE menilai kesalahan secara relatif: menebak 110 untuk nilai 100 hampir sama buruknya dengan menebak 11 untuk nilai 10. Sifat ini tidak berlaku di dekat nol. Menebak 1 untuk nilai 0 sudah menghasilkan selisih $\ln 2 \approx 0{,}69$, sehingga RMSLE banyak dipengaruhi kategori yang jarang terjual. Karena itu dilaporkan juga WAPE, yang lebih mewakili kategori besar:
+RMSLE menilai kesalahan secara relatif: menebak 110 untuk 100 hampir sama buruknya dengan menebak 11 untuk 10. Di dekat nol sifat ini tidak berlaku (menebak 1 untuk 0 sudah berselisih $\ln 2 \approx 0{,}69$), sehingga RMSLE banyak dipengaruhi kategori yang jarang terjual. Karena itu dilaporkan juga WAPE, yang lebih mewakili kategori besar:
 \begin{equation}
 \text{WAPE} = \frac{\sum_i |\hat{y}_i - y_i|}{\sum_i y_i} \times 100\%
 \end{equation}
-Ukuran pelengkapnya adalah MAE dan RMSE dalam unit, $R^2$ pada skala logaritma, serta NWRMSLE, yaitu RMSLE dengan bobot 1,25 untuk produk mudah rusak yang berasal dari kompetisi Favorita sebelumnya.
+Ukuran pelengkapnya adalah MAE dan RMSE dalam unit, $R^2$ pada skala logaritma, dan NWRMSLE (RMSLE dengan bobot 1,25 untuk produk mudah rusak).

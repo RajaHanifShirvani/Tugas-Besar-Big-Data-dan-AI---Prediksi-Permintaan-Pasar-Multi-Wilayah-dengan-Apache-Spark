@@ -134,17 +134,19 @@ def tune(df, cfg, stats: dict, reuse=False):
 
 
 def permutation_importance(model, test, base_rmsle, seed=42):
-    """Kenaikan RMSLE data uji bila nilai satu fitur diacak (tidak memihak fitur kontinu)."""
-    feats = NUMERIC_FEATURES + CATEGORICAL_FEATURES
-    w = Window.partitionBy(F.lit(0))
+    """Kenaikan RMSLE data uji bila nilai satu fitur diacak DI DALAM kategori produk yang sama, agar
+    tidak terbentuk kombinasi yang tidak realistis (mis. promosi GROCERY I dipindah ke BOOKS).
+    Fitur `family` tidak diuji karena tidak bisa diacak di dalam dirinya sendiri."""
+    feats = [f for f in NUMERIC_FEATURES + CATEGORICAL_FEATURES if f != "family"]
+    w = Window.partitionBy("family")
     base = (test.select(*dict.fromkeys(feats + KEYS + ["date", "y"]))
-                .withColumn("_i", F.row_number().over(w.orderBy("date", *KEYS))).cache())
+                .withColumn("_i", F.row_number().over(w.orderBy("date", "store_nbr"))).cache())
     out = []
     for f in feats:
         # row_number atas urutan acak -> pasangan baris baru untuk kolom f saja
-        shuf = (base.select(F.col(f).alias("_v"), F.rand(seed).alias("_r"))
-                    .select("_v", F.row_number().over(w.orderBy("_r")).alias("_i")))
-        p = model.transform(base.join(shuf, "_i").withColumn(f, F.col("_v")))
+        shuf = (base.select("family", F.col(f).alias("_v"), F.rand(seed).alias("_r"))
+                    .select("family", "_v", F.row_number().over(w.orderBy("_r")).alias("_i")))
+        p = model.transform(base.join(shuf, ["family", "_i"]).withColumn(f, F.col("_v")))
         r = p.agg(F.sqrt(F.avg((F.greatest("prediction", F.lit(0.0)) - F.col("y")) ** 2))).first()[0]
         out.append((f, r - base_rmsle))
     base.unpersist()

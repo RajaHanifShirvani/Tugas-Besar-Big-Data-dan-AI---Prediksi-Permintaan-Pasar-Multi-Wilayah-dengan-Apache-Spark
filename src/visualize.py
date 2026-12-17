@@ -75,10 +75,11 @@ def eda(df, transactions, cfg, stats: dict):
     st = (df.groupBy("state").agg(F.sum("unit_sales").alias("units"),
                                   F.countDistinct("store_nbr").alias("stores"))
             .orderBy("units").toPandas())
-    fig, ax = plt.subplots(figsize=(7, 4.2))
+    fig, ax = plt.subplots(figsize=(5, 4.2))
     ax.barh(st["state"], st["units"] / 1e6, color=C1)
     for i, (u, n) in enumerate(zip(st["units"], st["stores"])):
         ax.text(u / 1e6, i, f"  {n} toko", va="center", fontsize=9)
+    ax.set_xlim(right=st["units"].max() / 1e6 * 1.2); ax.tick_params(axis="y", labelsize=10)
     ax.set_xlabel("Unit terjual (juta)"); ax.set_title("Total penjualan per provinsi")
     _save(fig, cfg, "fig_sales_by_state.png")
     top = st.iloc[-1]
@@ -98,9 +99,10 @@ def eda(df, transactions, cfg, stats: dict):
     dow = (df.groupBy("date", "dow").agg(F.sum("unit_sales").alias("u"))
              .groupBy("dow").agg(F.avg("u").alias("units")).orderBy("dow").toPandas())
     dow["hari"] = dow["dow"].map(DOW)
-    fig, ax = plt.subplots(figsize=(6, 3))
+    fig, ax = plt.subplots(figsize=(4.6, 3.6))
     ax.bar(dow["hari"], dow["units"] / 1e3, color=[C2 if d in (1, 7) else C1 for d in dow["dow"]])
     ax.set_ylabel("Rata-rata unit/hari (ribu)"); ax.set_title("Pola penjualan per hari")
+    ax.tick_params(axis="x", labelsize=9)
     _save(fig, cfg, "fig_dow.png")
     pk = dow.loc[dow["units"].idxmax()]; lo = dow.loc[dow["units"].idxmin()]
     s["peak_dow"], s["low_dow"] = pk["hari"], lo["hari"]
@@ -208,9 +210,9 @@ def model_plots(results, pred, importances, cfg, stats: dict):
     st = (pred.groupBy("state").agg(
             (F.sum(F.abs(F.col("pred_units") - F.col("unit_sales"))) / F.sum("unit_sales"))
             .alias("wape")).orderBy("wape").toPandas())
-    fig, ax = plt.subplots(figsize=(7, 4))
+    fig, ax = plt.subplots(figsize=(4.6, 4.4))
     ax.barh(st["state"], st["wape"] * 100, color=C3)
-    ax.set_xlabel("WAPE (%)"); ax.set_title("WAPE per provinsi"); ax.tick_params(axis="y", labelsize=9)
+    ax.set_xlabel("WAPE (%)"); ax.set_title("WAPE per provinsi"); ax.tick_params(axis="y", labelsize=10)
     _save(fig, cfg, "fig_error_by_state.png")
     stats["state_wape"] = {k: 100 * float(v) for k, v in zip(st["state"], st["wape"])}
     stats["best_state_err"], stats["worst_state_err"] = st.iloc[0]["state"], st.iloc[-1]["state"]
@@ -249,7 +251,7 @@ def model_plots(results, pred, importances, cfg, stats: dict):
             .alias("wape"), F.sum("unit_sales").alias("u"))
               .filter(F.col("u") > 0).orderBy("wape").toPandas())
     if len(fe):
-        fig, ax = plt.subplots(figsize=(7, 8))
+        fig, ax = plt.subplots(figsize=(4.2, 8))
         ax.barh(fe["family"], fe["wape"].clip(upper=1.5) * 100, color=C1)
         ax.set_xlabel("WAPE (%), dipotong pada 150%"); ax.tick_params(axis="y", labelsize=9)
         ax.set_title("WAPE per kategori produk")
@@ -259,7 +261,7 @@ def model_plots(results, pred, importances, cfg, stats: dict):
 
     if importances:
         imp = pd.DataFrame(importances[:15], columns=["fitur", "imp"])[::-1]
-        fig, ax = plt.subplots(figsize=(6, 4))
+        fig, ax = plt.subplots(figsize=(5, 3.8))
         ax.barh(imp["fitur"].map(nama_fitur), imp["imp"], color=C1)
         ax.set_title("Kepentingan fitur (15 teratas)")
         _save(fig, cfg, "fig_feature_importance.png")

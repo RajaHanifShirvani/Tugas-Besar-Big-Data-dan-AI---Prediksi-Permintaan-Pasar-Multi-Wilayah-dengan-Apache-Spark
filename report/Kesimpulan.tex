@@ -3,8 +3,8 @@
 \section{Kesimpulan}
 \begin{enumerate}
   \item Apache Spark mengolah 3.000.888 baris dari lima tabel menjadi 27 fitur dalam 29,6 detik. Untuk ukuran ini pandas sebenarnya lebih cepat, tetapi dengan batas memori 4 GB hanya Spark yang menyelesaikan percobaan 15 dan 30 juta baris.
-  \item Gradient-Boosted Trees memprediksi penjualan 14 hari ke depan dengan RMSLE 0,4166, yaitu 24,7\% lebih baik daripada pembanding terkuat, dan unggul pada kelima periode uji. Dalam satuan unit keunggulannya kecil (WAPE 16,5\% dibanding 17,0\%), terutama karena satu kategori musiman, yaitu perlengkapan sekolah.
-  \item Faktor terpenting adalah penjualan 14 hari lalu, kemudian jumlah produk promosi. Promosi berkaitan dengan kenaikan penjualan 18,9\% di toko dan tahun yang sama. Penjualan terpusat di Pichincha (54,5\%), pada hari Minggu, dan pada bulan Desember.
+  \item Gradient-Boosted Trees memprediksi penjualan 14 hari ke depan dengan RMSLE 0,4166, yaitu 24,7\% lebih baik daripada pembanding terkuat, dan RMSLE-nya unggul pada kelima periode uji (WAPE pada tiga dari lima periode). Dalam satuan unit keunggulannya kecil (WAPE 16,5\% dibanding 17,0\%), terutama karena satu kategori musiman, yaitu perlengkapan sekolah.
+  \item Faktor terpenting adalah jumlah produk promosi dan penjualan 14 hari lalu, yang pengaruhnya hampir sama besar. Promosi berkaitan dengan kenaikan penjualan 18,9\% di toko dan tahun yang sama. Penjualan terpusat di Pichincha (54,5\%), pada hari Minggu, dan pada bulan Desember.
 \end{enumerate}
 
 \section{Saran}

@@ -5,9 +5,10 @@
     python scripts/experiments.py skala        # Spark vs pandas untuk data 1x, 2x, 5x, 10x
     python scripts/experiments.py core         # waktu Spark dengan 1, 2, dan 4 core
     python scripts/experiments.py rencana      # rencana eksekusi Spark (bukti broadcast join)
+    python scripts/experiments.py permutasi    # kepentingan fitur (diacak di dalam kategori), memakai model tersimpan
     python scripts/experiments.py grafik       # gambar ulang grafik dari hasil yang tersimpan
 
-Hasil: outputs/backtest.json, outputs/segments.json, outputs/spark_scale.json, outputs/spark_cores.json,
+Hasil: outputs/backtest.json, outputs/permutation_importance.json, outputs/segments.json, outputs/spark_scale.json, outputs/spark_cores.json,
 outputs/spark_plan.txt, report/figures/fig_spark_*.png
 """
 import json
@@ -115,6 +116,28 @@ def segments():
         print("[kategori]", k, v)
 
 
+def permutation():
+    """Menghitung ulang kepentingan fitur memakai outputs/best_model, tanpa melatih ulang."""
+    from pyspark.ml import PipelineModel
+    from pyspark.sql import functions as F
+    from src.config import Config
+    from src.spark_session import get_spark
+    from src.train import evaluate, permutation_importance
+
+    cfg, stats = Config(), _load("stats.json")
+    saved = next(r for r in _load("metrics.json") if r["model"] == stats["best_model"])["rmsle"]
+    spark = get_spark(cfg, "Permutasi")
+    test = spark.read.parquet("data/processed/features.parquet").filter(F.col("date") >= F.lit(cfg.test_start))
+    model = PipelineModel.load("outputs/best_model")
+    base = evaluate(model.transform(test), stats["best_model"])["rmsle"]
+    assert abs(base - saved) < 1e-6, f"Model tersimpan ({base}) tidak cocok dengan metrics.json ({saved})"
+    out = permutation_importance(model, test, base, cfg.seed)
+    spark.stop()
+    _dump("permutation_importance.json", out)
+    for f, v in out:
+        print(f"[permutasi] {f:22s} {v:+.4f}")
+
+
 # ------------------------------------------------------------------ 2. Spark vs pandas
 def _prepare_scaled(k):
     """train.csv diperbesar k kali: toko digandakan dengan nomor baru (toko + 1000 i)."""
@@ -208,7 +231,7 @@ def scale():
         d = _prepare_scaled(k)
         for tool in ("pandas", "spark"):
             args = ["_pandas", d] if tool == "pandas" else ["_spark", d, "4"]
-            r = _run_limited(args, MEM_LIMIT_GB if tool == "pandas" else None)
+            r = _run_limited(args, MEM_LIMIT_GB)      # batas yang sama untuk pandas dan Spark
             r.update(k=k, tool=tool, csv_mb=os.path.getsize(os.path.join(d, "train.csv")) / 1e6)
             print("[skala]", r, flush=True)
             rows.append(r)
@@ -259,11 +282,15 @@ def plots():
                     label="Spark" if tool == "spark" else "pandas")
     bad = [r for r in sc if r["tool"] == "pandas" and not r["seconds"]]
     if bad:
-        top = max(r["seconds"] for r in sc if r["seconds"])
-        axs[0].scatter([r["k"] * 3 for r in bad], [top * 0.06] * len(bad), marker="x", color=C2, s=60,
-                       label=f"pandas melewati {MEM_LIMIT_GB:.0f} GB")
+        # Tanda gagal ditaruh di atas area data, supaya tidak terbaca sebagai waktu pandas
+        top = max(r["seconds"] for r in sc if r["seconds"]) * 1.35
+        axs[0].scatter([r["k"] * 3 for r in bad], [top] * len(bad), marker="x", color=C2, s=50, zorder=3)
+        for r in bad:
+            axs[0].annotate(f"pandas gagal\n(> {MEM_LIMIT_GB:.0f} GB)", (r["k"] * 3, top), ha="center", va="top",
+                            textcoords="offset points", xytext=(0, -6), fontsize=8.5, color=C2)
+        axs[0].set_ylim(top=top * 1.08); axs[0].set_xlim(right=34)
     axs[0].set_xlabel("Jumlah baris (juta)"); axs[0].set_ylabel("Waktu (detik)")
-    axs[0].set_ylim(bottom=0); axs[0].legend(frameon=False, fontsize=9); axs[0].set_title("Ukuran data")
+    axs[0].set_ylim(bottom=0); axs[0].legend(frameon=False, fontsize=9, loc="upper left"); axs[0].set_title("Ukuran data")
     axs[1].bar([str(r["cores"]) for r in co], [r["seconds"] for r in co], color=C1)
     for i, r in enumerate(co):
         axs[1].text(i, r["seconds"], f"{r['seconds']:.0f}", ha="center", va="bottom", fontsize=9)
@@ -278,7 +305,8 @@ if __name__ == "__main__":
         _job_spark(sys.argv[2], int(sys.argv[3]))
     elif cmd == "_pandas":
         _job_pandas(sys.argv[2])
-    elif cmd in ("backtest", "skala", "core", "rencana", "grafik", "kategori"):
-        {"backtest": backtest, "skala": scale, "core": cores, "rencana": plan, "kategori": segments, "grafik": plots}[cmd]()
+    elif cmd in ("backtest", "skala", "core", "rencana", "grafik", "kategori", "permutasi"):
+        {"backtest": backtest, "skala": scale, "core": cores, "rencana": plan, "kategori": segments,
+         "permutasi": permutation, "grafik": plots}[cmd]()
     else:
         print(__doc__)

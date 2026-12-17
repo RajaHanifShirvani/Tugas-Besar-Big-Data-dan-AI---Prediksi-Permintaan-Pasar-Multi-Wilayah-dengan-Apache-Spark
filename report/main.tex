@@ -3,7 +3,7 @@
 %% Isi laporan mengikuti alur notebook_pipeline.ipynb.
 %% Kompilasi: pdfLaTeX -> BibTeX -> pdfLaTeX -> pdfLaTeX (Overleaf melakukannya otomatis).
 
-\documentclass[a4paper,12pt,oneside]{book}
+\documentclass[a4paper,11pt,oneside]{book}
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 
@@ -18,7 +18,7 @@
 \usepackage[bahasa]{babel}
 \usepackage{indentfirst}
 \usepackage{geometry}
-\marginsize{4cm}{3cm}{3cm}{3cm} %{left}{right}{top}{bottom}
+\marginsize{2.5cm}{2cm}{2cm}{2.5cm} %{left}{right}{top}{bottom}
 \usepackage[compact]{titlesec}
 \usepackage{etoolbox}
 \usepackage{tabularx}
@@ -39,8 +39,15 @@
 \makeatother
 
 \newcommand{\bigsize}{\fontsize{16pt}{14pt}\selectfont}
-\chapterfont{\centering\bigsize\bfseries}
 \sectionfont{\large\bfseries}
+% Laporan dibatasi 15 halaman: setiap bab dimulai di halaman baru, judulnya dibuat ringkas
+\titleformat{\chapter}[block]{\centering\Large\bfseries}{Bab \thechapter}{0.6em}{}
+\titlespacing*{\chapter}{0pt}{0pt}{10pt}
+\titlespacing*{\section}{0pt}{8pt}{3pt}
+\titlespacing*{\subsection}{0pt}{6pt}{2pt}
+\setlength{\textfloatsep}{8pt}\setlength{\intextsep}{8pt}\setlength{\abovecaptionskip}{4pt}
+\setcounter{tocdepth}{1}
+\makeatletter\newcommand{\daftarisi}{\@starttoc{toc}}\makeatother
 \renewcommand{\thechapter}{\Roman{chapter}}
 \renewcommand\thesection{\arabic{chapter}.\arabic{section}}
 \renewcommand\thesubsection{\thesection.\arabic{subsection}}
@@ -91,29 +98,33 @@
 \input{Cover}
 \end{titlepage}
 
-\cleardoublepage
-\addcontentsline{toc}{chapter}{Abstrak}
+\clearpage
 \input{Abstrak}
 
-\cleardoublepage
+% Daftar isi di halaman yang sama dengan abstrak
+\vspace{12pt}
+{\centering\Large\bfseries Daftar Isi\par}
+\vspace{6pt}
 \begingroup
 \linespread{0.9}\small
-\tableofcontents
+\daftarisi
 \endgroup
 
-\cleardoublepage
+\clearpage
 \pagenumbering{arabic}
-\include{Pendahuluan}
-\include{Metodologi}
-\include{Hasil-dan-Pembahasan}
-\include{Kesimpulan}
+\input{Pendahuluan}
+\input{Metodologi}
+\input{Hasil-dan-Pembahasan}
+\input{Kesimpulan}
 
-\cleardoublepage
 \addcontentsline{toc}{chapter}{Daftar Pustaka}
+\begingroup
+\small
+\setlength{\bibsep}{2pt}
 \bibliographystyle{agsm}
 \bibliography{References}
+\endgroup
 
-\cleardoublepage
 \addcontentsline{toc}{chapter}{Lampiran}
 \input{LampiranA}
 
