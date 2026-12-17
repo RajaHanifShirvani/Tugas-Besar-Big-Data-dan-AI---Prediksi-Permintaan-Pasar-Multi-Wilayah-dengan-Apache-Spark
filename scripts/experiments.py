@@ -5,10 +5,11 @@
     python scripts/experiments.py skala        # Spark vs pandas untuk data 1x, 2x, 5x, 10x
     python scripts/experiments.py core         # waktu Spark dengan 1, 2, dan 4 core
     python scripts/experiments.py rencana      # rencana eksekusi Spark (bukti broadcast join)
-    python scripts/experiments.py permutasi    # kepentingan fitur (diacak di dalam kategori), memakai model tersimpan
+    python scripts/experiments.py permutasi    # kepentingan fitur (diacak di dalam kategori, 4 pengacakan) + rentang harga minyak
     python scripts/experiments.py grafik       # gambar ulang grafik dari hasil yang tersimpan
 
-Hasil: outputs/backtest.json, outputs/permutation_importance.json, outputs/segments.json, outputs/spark_scale.json, outputs/spark_cores.json,
+Hasil: outputs/backtest.json, outputs/permutation_importance.json, outputs/permutation_seeds.json,
+outputs/oil_range.json, outputs/segments.json, outputs/spark_scale.json, outputs/spark_cores.json,
 outputs/spark_plan.txt, report/figures/fig_spark_*.png
 """
 import json
@@ -26,6 +27,7 @@ MEM_LIMIT_GB = 4.0                 # batas memori yang sama untuk Spark (driver 
 SCALES = [1, 2, 5, 10]
 CORES = [1, 2, 4]
 # Jendela validasi (19 Juli - 1 Agustus) sengaja tidak dipakai: pengaturan model dipilih di sana.
+SEEDS = [1, 7, 123]               # pengacakan tambahan untuk uji kestabilan permutasi
 ORIGINS = ["2017-05-24", "2017-06-07", "2017-06-21", "2017-07-05", "2017-08-02"]
 
 
@@ -132,10 +134,23 @@ def permutation():
     base = evaluate(model.transform(test), stats["best_model"])["rmsle"]
     assert abs(base - saved) < 1e-6, f"Model tersimpan ({base}) tidak cocok dengan metrics.json ({saved})"
     out = permutation_importance(model, test, base, cfg.seed)
-    spark.stop()
     _dump("permutation_importance.json", out)
     for f, v in out:
         print(f"[permutasi] {f:22s} {v:+.4f}")
+
+    # Bukti untuk laporan 3.4.3: (1) urutan tetap sama dengan pengacakan lain,
+    # (2) harga minyak (fitur oil_lag_14) hampir tidak berubah selama periode uji.
+    seeds = {str(cfg.seed): out}
+    for s in SEEDS:
+        seeds[str(s)] = permutation_importance(model, test, base, s)
+        print(f"[permutasi] seed {s}:", [(f, round(v, 3)) for f, v in seeds[str(s)][:3]], flush=True)
+    _dump("permutation_seeds.json", seeds)
+    df = spark.read.parquet("data/processed/features.parquet")
+    r_uji = test.agg(F.min("oil_lag_14"), F.max("oil_lag_14")).first()
+    r_all = df.agg(F.min("oil_lag_14"), F.max("oil_lag_14")).first()
+    _dump("oil_range.json", {"uji": [r_uji[0], r_uji[1]], "seluruh_data": [r_all[0], r_all[1]]})
+    print(f"[permutasi] harga minyak uji {r_uji[0]:.1f}-{r_uji[1]:.1f}, seluruh data {r_all[0]:.1f}-{r_all[1]:.1f}")
+    spark.stop()
 
 
 # ------------------------------------------------------------------ 2. Spark vs pandas

@@ -157,7 +157,7 @@ WAPE per provinsi berkisar dari 12,8\% di Esmeraldas sampai 23,6\% di Loja (Gamb
 \subsection{Faktor Paling Berpengaruh}
 Menurut ukuran bawaan Spark, penjualan 14 hari lalu jauh mendominasi dengan nilai 0,76 (Gambar~\ref{fig:fi}). Ukuran ini cenderung memihak fitur yang memiliki banyak nilai berbeda. Karena itu dilakukan pemeriksaan kedua: nilai satu fitur diacak di dalam kategori produk yang sama pada data uji, lalu dihitung berapa RMSLE memburuk.
 
-Hasilnya, \textbf{jumlah produk promosi} menjadi faktor terpenting (RMSLE naik 0,155), hampir sama dengan penjualan 14 hari lalu (0,144), padahal menurut ukuran bawaan Spark promosi hanya di urutan ke-12. Urutan ini sama pada empat pengacakan berbeda. Mengacak harga minyak hampir tidak mengubah RMSLE, tetapi harga minyak memang hampir tetap selama periode uji (45,8--50,2 dolar, dibanding 26,2--110,6 dolar pada seluruh data). Kepentingannya pada Gambar~\ref{fig:fi} kemungkinan mencerminkan perubahan jangka panjang: harga minyak turun tajam pada 2014--2016 ketika penjualan terus naik.
+Hasilnya, \textbf{jumlah produk promosi} menjadi faktor terpenting (RMSLE naik 0,155), hampir sama dengan penjualan 14 hari lalu (0,144), padahal menurut ukuran bawaan Spark promosi hanya di urutan ke-12. Urutan ini sama pada empat pengacakan berbeda (notebook 04). Mengacak harga minyak hampir tidak mengubah RMSLE, tetapi harga minyak memang hampir tetap selama periode uji (45,8--50,2 dolar, dibanding 26,2--110,6 dolar pada seluruh data). Kepentingannya pada Gambar~\ref{fig:fi} kemungkinan mencerminkan perubahan jangka panjang: harga minyak turun tajam pada 2014--2016 ketika penjualan terus naik.
 
 \begin{figure}[H]
 \centering
@@ -178,7 +178,7 @@ Untuk menguji apakah Spark benar-benar dibutuhkan, pekerjaan yang sama (membaca 
 
 Untuk 3 juta baris, pandas justru lebih cepat (2,6 detik dibanding 7,4 detik) karena Spark perlu waktu untuk mengatur pekerjaan. Namun pada 15 juta baris pandas melewati batas memori, sedangkan Spark menyelesaikan 30 juta baris dalam 24,0 detik (Gambar~\ref{fig:spark}). Data menjadi 10 kali lipat, tetapi waktu Spark hanya 3,2 kali lipat. Batas 4 GB sengaja lebih kecil daripada RAM laptop (12 GB), sehingga dengan memori penuh pandas kemungkinan masih sanggup mengolah 15 juta baris. Jadi percobaan ini menunjukkan perilaku saat memori terbatas: pandas memuat seluruh data ke memori, sedangkan Spark memproses per partisi. Untuk ukuran data saat ini Spark bukan satu-satunya pilihan, tetapi manfaatnya muncul ketika data bertambah, misalnya jika penjualan dicatat per barang.
 
-Pemrosesan paralel juga terbukti bekerja: dengan 6 juta baris, waktu turun dari 16,5 detik (1 \textit{core}) menjadi 8,7 detik (4 \textit{core}). Rencana eksekusi Spark menunjukkan semua penggabungan berjalan sebagai \textit{broadcast join}. Kode belum diuji di klaster.
+Pemrosesan paralel juga terbukti bekerja: dengan 6 juta baris, waktu turun dari 16,5 detik (1 \textit{core}) menjadi 8,7 detik (4 \textit{core}). Rencana eksekusi Spark (\texttt{outputs/spark\_plan.txt}) menunjukkan semua penggabungan berjalan sebagai \textit{broadcast join}: 13 \texttt{BroadcastHashJoin} dan tidak ada \texttt{SortMergeJoin}. Kode belum diuji di klaster.
 
 \section{Pembahasan}
 Bagi perusahaan, hasil ini dapat dipakai untuk menyusun pesanan per kategori, menambah stok menjelang akhir pekan dan Desember, serta memusatkan promosi pada kategori yang paling responsif seperti BEVERAGES dan PRODUCE.
